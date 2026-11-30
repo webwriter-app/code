@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Code (`@webwriter/code@4.1.2`)
-[License: MIT](LICENSE) · Version 4.1.2 · `npm install @webwriter/code`
+# Code (`@webwriter/code@4.2.0`)
+[License: MIT](LICENSE) · Version 4.2.0 · `npm install @webwriter/code`
 
 Write and run code in languages such as HTML, JavaScript, Python, and Rust.
 <!-- webwriter:metadata:end -->
