@@ -14,5 +14,8 @@ replyWithResult(async ({ code, assets }: { code: string; assets: Blob[] }) => {
     const sysroot = new Map(rustLibraries.map((name, index) => [name, libraries[index]]));
     const runtime = await MiriRuntime.create({ miriBytes, sysroot });
     const { stdout, stderr, exitCode, trap } = await runtime.run(code);
-    return stdout + stderr + (exitCode && !stderr ? `\n${trap ?? "Process exited with status " + exitCode}` : "");
+    return {
+        text: stdout + stderr + (exitCode && !stderr ? `\n${trap ?? "Process exited with status " + exitCode}` : ""),
+        failed: Boolean(exitCode),
+    };
 });

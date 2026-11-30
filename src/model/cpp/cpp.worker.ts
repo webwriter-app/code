@@ -66,6 +66,6 @@ replyWithResult(
         if (linker.callMain(linkArgs)) throw new Error(diagnostic || "Linking failed");
         const binary = linker.FS.readFile("main.wasm", { encoding: "binary" });
         const result = await executeWasi(await WebAssembly.compile(binary), [name]);
-        return diagnostic + wasiText(result);
+        return { text: diagnostic + wasiText(result), failed: result.status !== 0 };
     },
 );

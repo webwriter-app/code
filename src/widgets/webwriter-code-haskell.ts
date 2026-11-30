@@ -11,13 +11,7 @@ import { sourceConversions } from "../model/source-files";
 const coreAssets = [haskellWorker, haskellCompiler, haskellWasm, haskellPackageIndex];
 
 /**
- * Code widget for Haskell, powered by MicroHs.
- *
- * Runs a single `Main` module with `main :: IO ()`. The compiler includes MicroHs's base library and loads optional packages such as QuickCheck, Parsec and mtl on demand; offline HTML includes all 43 optional packages so readers can change imports after export. MicroHs supports extended Haskell 2010, with gaps including Template Haskell and type families. The cell captures text output; canvas and audio APIs are not available.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+ * Runnable Haskell cell (MicroHs): write a single `Main` module with `main :: IO ()`; its text output is shown. Optional packages such as QuickCheck, Parsec and mtl load when imported. MicroHs supports extended Haskell 2010, with gaps including Template Haskell and type families. Canvas and audio APIs are not available.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

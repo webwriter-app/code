@@ -7,13 +7,7 @@ import { offlineRuntimeAssets } from "../model/runtime-assets";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for Bash.
- *
- * Bash-compatible shell via just-bash, with a virtual filesystem and bundled commands.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+ * Runnable Bash cell (just-bash): a Bash-compatible shell with a virtual file system and common commands such as `echo`, `ls`, `grep`, `sed`, `awk` and `sort`. Each Run starts with a fresh file system; the output is stdout, then stderr, then a note about a nonzero exit status.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

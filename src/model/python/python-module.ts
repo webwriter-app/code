@@ -38,7 +38,11 @@ export const execute: CodeRunner = (code, context, signal) => {
                     initializationError?: boolean;
                 }>(runtime, message, lifetime.signal);
                 if (initializationError) throw new Error(error);
-                if (!signal.aborted) context.results = [{ text: error ?? results ?? "", color: error ? "red" : undefined }];
+                if (!signal.aborted)
+                    context.results =
+                        error === undefined
+                            ? [{ text: results ?? "" }]
+                            : [...(results ? [{ text: results }] : []), { text: error, color: "red", failed: true }];
             } finally {
                 pending = undefined;
             }

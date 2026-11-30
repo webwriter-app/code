@@ -7,13 +7,7 @@ import { Code } from "../components/code-template";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for Java with compilation and execution capabilities using TeaVM (Java 21).
- *
- * Compiles Java 21 with TeaVM.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+ * Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` with `public static void main(String[] args)`; the first `public class` in the code is the one that runs. `System.out` and `System.err` output is shown, and compiler errors are listed with line numbers. `System.err` lines are red but do not set `failed`; an uncaught exception does.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

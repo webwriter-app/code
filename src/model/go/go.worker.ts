@@ -56,5 +56,6 @@ replyWithResult(async ({ code, assets: [compilerWasm, linkerWasm, stdlib] }: { c
     );
     if (link.status) throw new Error(link.stderr || link.stdout || "Go linking failed");
     const program = work.dir.contents.get("main.wasm") as File;
-    return wasiText(await executeWasi(await WebAssembly.compile(program.data.slice().buffer), ["main"]));
+    const result = await executeWasi(await WebAssembly.compile(program.data.slice().buffer), ["main"]);
+    return { text: wasiText(result), failed: result.status !== 0 };
 });

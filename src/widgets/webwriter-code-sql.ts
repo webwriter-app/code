@@ -11,13 +11,7 @@ import type { SqlTable } from "../model/sql/sql-runtime";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for SQLite with tabular query results.
- *
- * Uses SQLite via sql.js. Each run starts with an empty in-memory database; use the same cell to create tables, insert data and query it. Each query result shows up to 500 rows in its own table.
- *
- * Signals: `output` (string), `failed` (boolean) and `table` (`{columns, rows}`, the first query result, or null).
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+ * SQLite cell (sql.js) for practising SQL: every Run starts with an empty in-memory database, so the program must create and fill its tables before it queries them. Each statement that returns rows, such as `SELECT`, gets its own result table with up to 500 rows. `NULL` values are shown as `NULL` and blobs as hexadecimal `X'…'` literals.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.
@@ -96,6 +90,12 @@ export class WebwriterCodeSql extends Code {
             }
         `,
     ];
+
+    static signals = {
+        ...Code.signals,
+        /** The first result table of the last run as `{columns, rows}` with string cells (`NULL` as "NULL"), or null when no statement is a query. */
+        table: { shape: "table", label: "Result table" },
+    };
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [sqlWorker, sqlWasm]);

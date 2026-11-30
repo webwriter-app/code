@@ -7,13 +7,7 @@ import { Code } from "../components/code-template";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for WebAssembly with compilation and execution capabilities.
- *
- * Assembles WebAssembly Text Format (WAT) with WABT.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+ * Runnable WebAssembly Text Format (WAT) cell, assembled with WABT: the module must export a function named `main` without parameters, and the output is its return value, such as `42`. The module gets no imports, so it cannot print. A `main` without a result shows `undefined`. Syntax errors are listed with line numbers.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

@@ -11,5 +11,6 @@ replyWithResult(async ({ code, assets: [wasm] }: { code: string; assets: Blob[] 
     );
     const php = new PHP(runtime);
     const response = await php.run({ code: /^\s*<\?/.test(code) ? code : "<?php\n" + code });
-    return response.text + response.errors;
+    // PHP.run() rejects a nonzero exit code, so a returned response belongs to a run that succeeded.
+    return { text: response.text + response.errors };
 });

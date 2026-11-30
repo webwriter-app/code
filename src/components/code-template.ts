@@ -55,7 +55,8 @@ export type LanguageModule = {
     execute: CodeRunner;
 };
 
-type TextResult = { text: string; color?: string };
+// Text output. `failed` marks a program that ended with an error printed as output, such as an exception or exit status.
+export type TextResult = { text: string; color?: string; failed?: boolean };
 export type LogResult = { label: string; logs: SerializedValue[] };
 /** One entry of a run's output: HTML source, text, console log lines or a SQL table. */
 type CodeResult = string | TextResult | LogResult | SqlTable;
@@ -73,37 +74,48 @@ type DrawerTexts = { msg: MsgFn; localize: { getLocale(): string } };
 const drawerText = (previous: Record<string, string>, translate: (msg: MsgFn) => string) => (widget: DrawerTexts) =>
     drawerLabel(translate(widget.msg), previous, widget.localize.getLocale());
 
+/**
+ * Base class of all code cells: the program in the data block, the settings, the signals and the Run controls.
+ *
+ * @data {schemas/program.schema.json} - The program and its locked lines.
+ */
 export abstract class Code extends Settings(LitElementWw, {
+    /** Shows the program without Run and Clear Output buttons and never runs it, even with `autorun`; offline HTML then leaves out its runtime. Readers can still edit unlocked lines. */
     disableExecution: {
         type: Boolean,
         attribute: "disable-execution",
         group: "execution",
         label: drawerText({ en: "Disable code execution", de: "Codeausführung deaktivieren" }, (msg) => msg("Disable code execution")),
     },
+    /** Runs the program once when the cell loads, for readers too, so its output (printed text, SQL result tables or the rendered page) shows without pressing Run. */
     autoRun: {
         type: Boolean,
         attribute: "autorun",
         group: "execution",
         label: drawerText({ en: "Run on load", de: "Beim Laden ausführen" }, (msg) => msg("Run on load")),
     },
+    /** The editor suggests completions while typing. */
     autocomplete: {
         type: Boolean,
         attribute: "autocomplete",
         group: "editor",
         label: drawerText({ en: "Autocompletion", de: "Autovervollständigung" }, (msg) => msg("Autocompletion")),
     },
+    /** Readers do not see the cell at all (editor, Run button and output); authors see it dimmed. */
     hideCode: {
         type: Boolean,
         attribute: "hide-code",
         group: "editor",
         label: drawerText({ en: "Hide code", de: "Code ausblenden" }, (msg) => msg("Hide code")),
     },
+    /** Shows the duration of the last run in milliseconds next to the Run button. */
     showExecutionTime: {
         type: Boolean,
         attribute: "showexecutiontime",
         group: "results",
         label: drawerText({ en: "Show execution time", de: "Ausführungszeit anzeigen" }, (msg) => msg("Show execution time")),
     },
+    /** The Run button reads "Run" instead of "Run (n)" with the number of runs. */
     hideExecutionCount: {
         type: Boolean,
         attribute: "hide-execution-count",
@@ -130,6 +142,13 @@ export abstract class Code extends Settings(LitElementWw, {
         results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) },
     };
 
+    static signals = {
+        /** The text of the last run's output, or its error messages. */
+        output: { shape: "string", label: "Output" },
+        /** True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`. */
+        failed: { shape: "boolean", label: "Failed" },
+    };
+
     static actions = {
         resetExecutionCount: {
             group: "results",
@@ -152,10 +171,7 @@ export abstract class Code extends Settings(LitElementWw, {
     #output = signal("");
     #failed = signal(false);
 
-    /**
-     * Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;
-     * `failed` (boolean) is true when the last run ended with an error or logged one to the console.
-     */
+    /** @internal The readable signals that `static signals` declares. */
     signals: Record<string, { get(): unknown }> = {
         output: computed(() => this.#output.get()),
         failed: computed(() => this.#failed.get()),
@@ -190,7 +206,7 @@ export abstract class Code extends Settings(LitElementWw, {
     @query(".editor")
     private accessor editorPane!: HTMLDivElement;
 
-    /** The authored source in the JSON data block, or in a legacy code attribute. */
+    /** The program text: `code` in the data block, or the legacy `code` attribute when the block has none. */
     get code() {
         const { code } = this.#program.get();
         return typeof code === "string" ? code : (this.getAttribute("code") ?? "");
@@ -200,7 +216,10 @@ export abstract class Code extends Settings(LitElementWw, {
         if (code !== this.code) this.#program.set({ code });
     }
 
-    /** The authored, one-based line numbers locked for readers. */
+    /**
+     * The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON
+     * array) when the block has none.
+     */
     get lockedLines(): number[] {
         const { lockedLines } = this.#program.get();
         const lines = lockedLines ?? this.legacyLockedLines();
@@ -273,8 +292,12 @@ export abstract class Code extends Settings(LitElementWw, {
             ? errors
             : this.results.map(resultText).filter((text) => text !== undefined);
         this.#output.set(lines.join("\n"));
-        // A JavaScript run reports an uncaught error as a console line of level "error".
-        this.#failed.set(errors.length > 0 || this.results.some((result) => (result as LogResult).label === "error"));
+        // A JavaScript run reports an uncaught error as a console line of level "error"; other runtimes
+        // mark the output of an uncaught exception or a nonzero exit status.
+        this.#failed.set(
+            errors.length > 0 ||
+                this.results.some((result) => (result as LogResult).label === "error" || (result as TextResult).failed),
+        );
     }
 
     protected updated(changed: PropertyValues) {
@@ -373,7 +396,7 @@ export abstract class Code extends Settings(LitElementWw, {
         return () => this.applySource(text);
     }
 
-    /** The program as a source file with the language's extension (export). Locked lines are not part of the file. */
+    /** The whole program as a source file with the language's extension (export), without the lock markings. */
     exportSource() {
         const code = this.editorSource();
         return new File([code], fileNameOf(languageOf(this.localName), code), { type: "text/plain" });
@@ -384,6 +407,7 @@ export abstract class Code extends Settings(LitElementWw, {
         this.lockedLines = [];
     }
 
+    /** Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer). */
     resetExecutionCount() {
         this.executionCount = 0;
     }

@@ -6,13 +6,7 @@ import { offlineRuntimeAssets } from "../model/runtime-assets";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for Go.
- *
- * Go 1.27.4 compiler and linker, with a subset of the standard library.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+ * Runnable Go cell (Go 1.27 compiler and linker in the browser, compiled to WASI): write `package main` with `func main()`, printing with `fmt`. Only a subset of the standard library is available. Compiler errors and the output are shown as text.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

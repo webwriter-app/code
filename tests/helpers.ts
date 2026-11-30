@@ -176,9 +176,9 @@ export function defineRuns(languages: string[]) {
         await waitForLabel(widget, "Run (0)");
         run(widget);
         if (language === "html") {
-          const frame = await until(() => part<HTMLIFrameElement>(widget, "iframe"), "preview frame");
+          // Each Run renders a new preview frame, so the frame is looked up again until the new one is there.
           // The preview is sandboxed without allow-same-origin, so its document is read from its srcdoc.
-          await until(() => frame.srcdoc.includes(output), "preview content");
+          await until(() => part<HTMLIFrameElement>(widget, "iframe")?.srcdoc.includes(output), "preview content");
         } else {
           await waitForOutput(widget, output);
           assert.isTrue(resourceURLs().slice(before).some((url) => runtime.test(url)), language);
