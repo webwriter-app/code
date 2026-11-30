@@ -4,13 +4,7 @@ import { htmlModule } from "../model/html/html-module";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for HTML with live preview functionality.
- *
- * Renders the preview with the shared self-contained HTML sandbox, with a fresh isolated frame for each Run. The runner is bundled into the widget and works offline and in standalone exports; resources referenced by the authored HTML must also be embedded for offline use. Hosts enforcing CSP must authorize the shared runner hash. Inline event attributes and document.write are not supported under the editor policy.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) and `failed` (boolean) exist for every widget but stay empty and false for HTML, because iframe output is not captured as console text or worker errors.
+ * Live HTML editor: readers edit an HTML page or fragment, which may include `<style>` and `<script>`, and press Run to render it below the code; add `autorun` to show it at once. Each Run renders in a fresh sandboxed frame that allows scripts and nothing else, so `alert`, pop-ups and form submission do not work. Attach event handlers with `addEventListener` in a `<script>`; inline `on…` attributes and `document.write` are not supported. Images and other files the page loads need network access unless they are data URLs. The `output` and `failed` signals stay empty and false.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

@@ -6,13 +6,7 @@ import { offlineRuntimeAssets } from "../model/runtime-assets";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for PHP.
- *
- * Runs PHP 8.4 from WordPress Playground.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+ * Runnable PHP 8.4 cell (WordPress Playground's PHP build): `echo` output is shown, followed by warnings and errors. The opening `<?php` tag is optional.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

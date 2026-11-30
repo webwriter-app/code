@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/code",
-  "version": "4.1.2",
+  "version": "4.2.0",
   "description": "Write and run code in languages such as HTML, JavaScript, Python, and Rust.",
   "repository": "https://github.com/webwriter-app/code",
   "keywords": [
@@ -379,6 +379,7 @@
     "./preview/th": "./assets/preview-th.mp4",
     "./editing-config.json": "./editing-config.json",
     "./custom-elements.json": "./custom-elements.json",
+    "./schemas/*": "./schemas/*",
     "./tests/editors.*": {
       "source": "./tests/editors.test.ts",
       "default": "./dist/tests/editors.*"

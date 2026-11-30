@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}

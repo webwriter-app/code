@@ -9,17 +9,7 @@ import { CodeJsTemplate } from "../components/code-js-template";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for JavaScript with execution capabilities.
- *
- * Runs in a worker with an interactive console.
- *
- * Authoring: the Widget drawer controls execution, autocompletion, code visibility and execution statistics. While authoring, click the lock gutter or press Control+L (Command+L on macOS) to toggle locks on selected lines; readers may edit unlocked lines. The program and locked lines are stored in an inert JSON script (`<script type="application/json" slot="data">`, with `{"code":"...","lockedLines":[1]}`); a literal `<` should be written as `\u003c`. The authored attributes are `autorun`, `autocomplete`, `hide-code`, `disable-execution`, `showexecutiontime` and `hide-execution-count`. Older `code` and `lockedlines` attributes stay readable when the data block lacks the fields. Run results, diagnostics, counts and timings stay in memory.
- *
- * Embedding on a plain page: serve the whole `dist` directory (including `dist/chunks` and `dist/runtime`), because the entry scripts locate their workers relative to themselves. No import map is needed.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error (in JavaScript and TypeScript also after `console.error`).
+ * Runnable JavaScript cell: readers edit the program, press Run and see its console output. The program runs as a plain script in a Web Worker, so it has no DOM, no `import` statements and no top-level `await`; `console.log`, `info`, `warn`, `error` and `clear` write to the output. Logged objects and arrays can be expanded in the output. An uncaught error is logged as an error line.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

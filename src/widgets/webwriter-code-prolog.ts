@@ -9,13 +9,7 @@ import { Code } from "../components/code-template";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for Prolog facts, rules and queries, powered by Tau Prolog.
- *
- * Enter facts and rules in the editor and the goal in the Query field. The goal is saved in the `goal` attribute.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+ * Prolog cell (Tau Prolog): the program holds facts and rules, and Run answers the query in `goal`. Each solution is listed with its variable bindings (up to 100), or `false.` when there is none. The `lists` library is loaded. Text that the program writes, such as with `write/1`, appears before the answers.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.
@@ -49,7 +43,7 @@ export class WebwriterCodeProlog extends Code {
         return offlineRuntimeAssets(element, [prologWorker]);
     }
 
-    /** The Prolog goal evaluated when Run is pressed. */
+    /** Required. The query that Run answers, as Prolog text such as `grandparent(ada, Who).`; a leading `?-` and the final period are optional. Readers can change it in the Query field. */
     @property({ type: String, reflect: true })
     accessor goal = "";
 

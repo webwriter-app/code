@@ -2,7 +2,7 @@
 import "mocha/mocha.js";
 import { assert } from "chai";
 import { getMochaConfig } from "@webwriter/build/test";
-import { fixtures, loadWidgets, mount, removeAll, until, waitForLabel, run, type CodeWidget } from "./helpers";
+import { fixtures, loadWidgets, mount, outputText, removeAll, until, waitForLabel, run, type CodeWidget } from "./helpers";
 
 mocha.setup(getMochaConfig());
 
@@ -112,6 +112,17 @@ describe("code widget data", function () {
   describe("signals", function () {
     const signalsOf = (widget: CodeWidget) => widget.signals as Record<string, { get(): unknown }>;
 
+    it("declares each published signal with its shape", async function () {
+      for (const language of languages) {
+        const widget = await mount(language);
+        const declared = widgetClass(language).signals as Record<string, { shape: string }>;
+        assert.deepEqual(Object.keys(declared).sort(), Object.keys(signalsOf(widget)).sort(), language);
+        assert.equal(declared.output.shape, "string", language);
+        assert.equal(declared.failed.shape, "boolean", language);
+      }
+      assert.equal(widgetClass("sql").signals.table.shape, "table");
+    });
+
     it("publishes the output text and the failure state of the last run", async function () {
       const widget = await mount("javascript", 'console.log("hello", 2); console.error("bad");');
       assert.deepEqual(Object.keys(signalsOf(widget)).sort(), ["failed", "output"]);
@@ -140,6 +151,60 @@ describe("code widget data", function () {
       run(widget);
       await until(() => signalsOf(widget).output.get(), "published error");
       assert.include(String(signalsOf(widget).output.get()), "boom");
+      assert.isTrue(signalsOf(widget).failed.get());
+    });
+
+    it("reports a nonzero exit status as failed and clears it after a clean run", async function () {
+      this.timeout(55000);
+      const widget = await mount("shell", "echo before\nexit 3");
+      await waitForLabel(widget, "Run (0)");
+      run(widget);
+      await waitForLabel(widget, "Run (1)", 50000);
+      assert.include(String(signalsOf(widget).output.get()), "before");
+      assert.include(String(signalsOf(widget).output.get()), "status 3");
+      assert.isTrue(signalsOf(widget).failed.get());
+
+      widget.code = "echo fine";
+      await widget.updateComplete;
+      run(widget);
+      await waitForLabel(widget, "Run (2)", 50000);
+      assert.equal(signalsOf(widget).output.get(), "fine\n");
+      assert.isFalse(signalsOf(widget).failed.get());
+    });
+
+    it("reports a Python exception as failed, keeps what the program printed before it and accepts sys.exit(0)", async function () {
+      this.timeout(55000);
+      const widget = await mount("python", 'print("before")\nraise ValueError("boom")');
+      await waitForLabel(widget, "Run (0)");
+      run(widget);
+      await waitForLabel(widget, "Run (1)", 50000);
+      const output = String(signalsOf(widget).output.get());
+      assert.match(output, /^before\n/);
+      assert.include(output, "ValueError: boom");
+      assert.isTrue(signalsOf(widget).failed.get());
+      assert.include(outputText(widget), "before");
+
+      // Exit status 0 is a successful end, as in a script.
+      widget.code = 'print("done")\nimport sys\nsys.exit(0)';
+      await widget.updateComplete;
+      run(widget);
+      await waitForLabel(widget, "Run (2)", 50000);
+      assert.equal(signalsOf(widget).output.get(), "done\n");
+      assert.isFalse(signalsOf(widget).failed.get());
+    });
+
+    it("reports an uncaught Java exception as failed", async function () {
+      this.timeout(55000);
+      const widget = await mount(
+        "java",
+        'public class Main { public static void main(String[] args) { System.out.println("before"); throw new IllegalStateException("boom"); } }',
+      );
+      await waitForLabel(widget, "Run (0)");
+      run(widget);
+      await waitForLabel(widget, "Run (1)", 50000);
+      const output = String(signalsOf(widget).output.get());
+      assert.include(output, "before");
+      assert.include(output, "boom");
       assert.isTrue(signalsOf(widget).failed.get());
     });
 

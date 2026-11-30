@@ -66,7 +66,8 @@ export const execute: CodeRunner = async (code, context, signal) => {
                                 { text: data.data, color: data.type === "stderr" ? "red" : undefined },
                             ];
                         } else if (data.type === "terminated") {
-                            if (data.error) context.results = [...context.results, { text: data.error, color: "red" }];
+                            if (data.error)
+                                context.results = [...context.results, { text: data.error, color: "red", failed: true }];
                             resolve();
                         }
                     };

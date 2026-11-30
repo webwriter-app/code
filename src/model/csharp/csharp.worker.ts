@@ -37,7 +37,8 @@ replyWithResult(async ({ code, assets: [archive] }: { code: string; assets: Blob
             engine.Module.FS_createDataFile("/references", filename, bytes, true, false, true);
             names.push(filename.slice(0, -4));
         }
-        return (await exports.Program.Run(code, names.join("\n"))) as string;
+        // The runner throws for compilation errors and uncaught exceptions.
+        return { text: (await exports.Program.Run(code, names.join("\n"))) as string };
     } finally {
         for (const url of modules.values()) URL.revokeObjectURL(url);
     }

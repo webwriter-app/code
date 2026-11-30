@@ -9,13 +9,7 @@ import { CodeJsTemplate } from "../components/code-js-template";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for TypeScript with compilation and execution capabilities.
- *
- * Transpiles with the TypeScript compiler, then runs the JavaScript in a worker.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error (in JavaScript and TypeScript also after `console.error`).
+ * Runnable TypeScript cell: the program is transpiled without type checking (syntax errors stop the run with line numbers, type errors are not reported), then runs like the JavaScript cell in a Web Worker with console output.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.

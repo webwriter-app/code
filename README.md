@@ -1,1452 +1,1364 @@
-# Code (`@webwriter/code@4.1.2`)
-[License: MIT](LICENSE) | Version: 4.1.2
+<!-- webwriter:metadata:start -->
+# Code (`@webwriter/code@4.2.0`)
+[License: MIT](LICENSE) · Version 4.2.0 · `npm install @webwriter/code`
 
 Write and run code in languages such as HTML, JavaScript, Python, and Rust.
+<!-- webwriter:metadata:end -->
 
-## Snippets
-[Snippets](https://webwriter.app/docs/snippets/snippets/) are examples and templates using the package's widgets.
+<!-- webwriter:manual:start -->
+Runnable code cells for programming lessons: readers edit a program, press Run and see its output in the page. There is one element per language; pick the one the lesson teaches. The program is in the data block, and the element has no other content. Only `<webwriter-code-prolog>` also needs an attribute, `goal`, the query that Run answers.
 
-| Name | Import Path |
-| :--: | :---------: |
-| HTML | `@webwriter/code/snippets/HTML.html` |
-| Java | `@webwriter/code/snippets/java.html` |
-| Sql | `@webwriter/code/snippets/sql.html` |
-| Lua | `@webwriter/code/snippets/lua.html` |
-| Prolog | `@webwriter/code/snippets/prolog.html` |
-| Scheme | `@webwriter/code/snippets/scheme.html` |
-| C | `@webwriter/code/snippets/c.html` |
-| Cpp | `@webwriter/code/snippets/cpp.html` |
-| Csharp | `@webwriter/code/snippets/csharp.html` |
-| Php | `@webwriter/code/snippets/php.html` |
-| Go | `@webwriter/code/snippets/go.html` |
-| Rust | `@webwriter/code/snippets/rust.html` |
-| Shell | `@webwriter/code/snippets/shell.html` |
-| Haskell | `@webwriter/code/snippets/haskell.html` |
+## Writing cells
 
+- For a fill-in exercise, write a scaffold: lock the given lines with `lockedLines` and leave the task lines open, each with a placeholder that keeps the program runnable. Here readers write the body of `square` on lines 2 and 3:
 
+  ```html
+  <webwriter-code-python>
+    <script type="application/json" slot="data">{"code":"def square(n):\n    # TODO: return n times n\n    pass\n\nfor i in range(1, 4):\n    print(i, square(i))","lockedLines":[1,4,5,6]}</script>
+  </webwriter-code-python>
+  ```
+
+  Number the lines by splitting `code` at each `\n`, then check every number in `lockedLines` against that list. Here: 1 `def square(n):`, 2 the comment, 3 `pass`, 4 blank, 5 `for …`, 6 `print …`.
+
+- In SQL, create and fill the tables in locked lines and leave the query open.
+- The cells run code but do not check it. Describe the task in the surrounding text, with the expected output when readers should compare theirs with it.
+- There is no interactive input. Standard input is empty, so programs must not wait for `input()`, `Scanner`, `scanf`, `Console.ReadLine` or `prompt`; put input values in the code.
+- Output, run counts and timings are not saved: readers see output after pressing Run, or on load with `autorun`.
+- A run stops after 10 seconds in SQL, Lua, Prolog and Scheme, and after 2 minutes in C, C++, C#, Go, PHP, Rust, Bash and Haskell. JavaScript, TypeScript, Python, Java and WebAssembly have no limit: an endless loop keeps the cell busy (in Python, every Python cell) until the page is reloaded.
+
+## Runtimes
+
+The first Run of a language downloads its runtime: under 150 KB for JavaScript, Lua, Scheme and Prolog, under 0.5 MB for SQL, Bash and WebAssembly, about 1 MB for TypeScript, 1.4 MB for Haskell plus each package it imports, 4 to 8 MB for Java, Python and PHP, 14 MB for C#, 22 MB for Go, 30 MB for C and C++ (one download for both) and 60 MB for Rust, from unpkg.com. HTML needs none. Runs need network access unless the document was exported as offline HTML, which embeds the runtimes of all cells without `disable-execution`, with every Haskell package; exporting Rust cells needs network access. Python packages outside the standard library, such as numpy, always come from the network.
+
+## Files and embedding
+
+A `pre` element converts to a cell and back, and a source file with the language's extension (such as `.py`) can be imported or exported. An import replaces the program and clears locked lines; an export saves the program without lock markings or output.
+
+To embed the widgets on a plain web page, serve the whole `dist` directory (including `dist/chunks` and `dist/runtime`): the entry scripts find their workers relative to themselves, and no import map is needed. A page with a Content Security Policy must allow the HTML cell's runner hash (`sandboxScriptHash` from `@webwriter/widget/sandbox`) with `'strict-dynamic'`.
+<!-- webwriter:manual:end -->
+
+<!-- webwriter:reference:start -->
+## Usage
+Each widget is a custom element with a script and a stylesheet. From a CDN:
+
+```html
+<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/dist/widgets/webwriter-code-javascript.css" rel="stylesheet">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/dist/widgets/webwriter-code-javascript.js"></script>
+<webwriter-code-javascript></webwriter-code-javascript>
+```
+
+With a bundler, run `npm install @webwriter/code` and import `@webwriter/code/widgets/webwriter-code-javascript.js`.
 
 ## `WebwriterCodeJavascript` (`<webwriter-code-javascript>`)
-Code widget for JavaScript with execution capabilities.
 
-Runs in a worker with an interactive console.
+Runnable JavaScript cell: readers edit the program, press Run and see its console output. The program runs as a plain script in a Web Worker, so it has no DOM, no `import` statements and no top-level `await`; `console.log`, `info`, `warn`, `error` and `clear` write to the output. Logged objects and arrays can be expanded in the output. An uncaught error is logged as an error line.
 
-Authoring: the Widget drawer controls execution, autocompletion, code visibility and execution statistics. While authoring, click the lock gutter or press Control+L (Command+L on macOS) to toggle locks on selected lines; readers may edit unlocked lines. The program and locked lines are stored in an inert JSON script (`<script type="application/json" slot="data">`, with `{"code":"...","lockedLines":[1]}`); a literal `<` should be written as `\u003c`. The authored attributes are `autorun`, `autocomplete`, `hide-code`, `disable-execution`, `showexecutiontime` and `hide-execution-count`. Older `code` and `lockedlines` attributes stay readable when the data block lacks the fields. Run results, diagnostics, counts and timings stay in memory.
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Embedding on a plain page: serve the whole `dist` directory (including `dist/chunks` and `dist/runtime`), because the entry scripts locate their workers relative to themselves. No import map is needed.
+**Data block:** The program and its locked lines.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+<details>
+<summary>JSON Schema</summary>
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error (in JavaScript and TypeScript also after `console.error`).
-
-### Usage
-
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-javascript.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-javascript.js"></script>
-<webwriter-code-javascript></webwriter-code-javascript>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-javascript.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-javascript.js"></script>
-<webwriter-code-javascript></webwriter-code-javascript>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeJavascript.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeJavascript.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeJavascript.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeJavascript.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (JavaScript)` · `importFormats: .js, .mjs` · `exportFormats: .js`
 
 ## `WebwriterCodeHtml` (`<webwriter-code-html>`)
-Code widget for HTML with live preview functionality.
 
-Renders the preview with the shared self-contained HTML sandbox, with a fresh isolated frame for each Run. The runner is bundled into the widget and works offline and in standalone exports; resources referenced by the authored HTML must also be embedded for offline use. Hosts enforcing CSP must authorize the shared runner hash. Inline event attributes and document.write are not supported under the editor policy.
+Live HTML editor: readers edit an HTML page or fragment, which may include `<style>` and `<script>`, and press Run to render it below the code; add `autorun` to show it at once. Each Run renders in a fresh sandboxed frame that allows scripts and nothing else, so `alert`, pop-ups and form submission do not work. Attach event handlers with `addEventListener` in a `<script>`; inline `on…` attributes and `document.write` are not supported. Images and other files the page loads need network access unless they are data URLs. The `output` and `failed` signals stay empty and false.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) and `failed` (boolean) exist for every widget but stay empty and false for HTML, because iframe output is not captured as console text or worker errors.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-html.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-html.js"></script>
-<webwriter-code-html></webwriter-code-html>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-html.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-html.js"></script>
-<webwriter-code-html></webwriter-code-html>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeHtml.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeHtml.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeHtml.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeHtml.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
+- `preview`: The frame that shows the rendered page.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-| preview | The frame that shows the rendered page. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (HTML)` · `importFormats: .html, .htm` · `exportFormats: .html`
 
 ## `WebwriterCodeJava` (`<webwriter-code-java>`)
-Code widget for Java with compilation and execution capabilities using TeaVM (Java 21).
 
-Compiles Java 21 with TeaVM.
+Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` with `public static void main(String[] args)`; the first `public class` in the code is the one that runs. `System.out` and `System.err` output is shown, and compiler errors are listed with line numbers. `System.err` lines are red but do not set `failed`; an uncaught exception does.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-java.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-java.js"></script>
-<webwriter-code-java></webwriter-code-java>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-java.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-java.js"></script>
-<webwriter-code-java></webwriter-code-java>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeJava.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeJava.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeJava.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeJava.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `uninsertable: true` · `label: Code (Java)` · `importFormats: .java` · `exportFormats: .java`
 
 ## `WebwriterCodeTypescript` (`<webwriter-code-typescript>`)
-Code widget for TypeScript with compilation and execution capabilities.
 
-Transpiles with the TypeScript compiler, then runs the JavaScript in a worker.
+Runnable TypeScript cell: the program is transpiled without type checking (syntax errors stop the run with line numbers, type errors are not reported), then runs like the JavaScript cell in a Web Worker with console output.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error (in JavaScript and TypeScript also after `console.error`).
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-typescript.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-typescript.js"></script>
-<webwriter-code-typescript></webwriter-code-typescript>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-typescript.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-typescript.js"></script>
-<webwriter-code-typescript></webwriter-code-typescript>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeTypescript.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeTypescript.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeTypescript.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeTypescript.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (TypeScript)` · `importFormats: .ts` · `exportFormats: .ts`
 
 ## `WebwriterCodePython` (`<webwriter-code-python>`)
-Code widget for Python with execution capabilities using Pyodide.
 
-The interpreter and standard library are bundled; add-on packages downloaded by Pyodide need network access.
+Runnable Python 3 cell (Pyodide): readers edit the program, press Run and see what it printed once the run ends. All Python cells on a page share one interpreter, so names defined by a cell that ran earlier stay available. Packages from Pyodide's distribution that the program imports, such as numpy, are downloaded on first use. Only standard output is shown, not `sys.stderr`; an uncaught exception adds its traceback in red after the output. `sys.exit()` and `sys.exit(0)` end the run as a success.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-python.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-python.js"></script>
-<webwriter-code-python></webwriter-code-python>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-python.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-python.js"></script>
-<webwriter-code-python></webwriter-code-python>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodePython.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodePython.convertTo` | - | - | - | ✗ |
-| `WebwriterCodePython.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodePython.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (Python)` · `importFormats: .py` · `exportFormats: .py`
 
 ## `WebwriterCodeWebassembly` (`<webwriter-code-webassembly>`)
-Code widget for WebAssembly with compilation and execution capabilities.
 
-Assembles WebAssembly Text Format (WAT) with WABT.
+Runnable WebAssembly Text Format (WAT) cell, assembled with WABT: the module must export a function named `main` without parameters, and the output is its return value, such as `42`. The module gets no imports, so it cannot print. A `main` without a result shows `undefined`. Syntax errors are listed with line numbers.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-webassembly.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-webassembly.js"></script>
-<webwriter-code-webassembly></webwriter-code-webassembly>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-webassembly.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-webassembly.js"></script>
-<webwriter-code-webassembly></webwriter-code-webassembly>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeWebassembly.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeWebassembly.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeWebassembly.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeWebassembly.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (WebAssembly)` · `importFormats: .wat, .wast` · `exportFormats: .wat`
 
 ## `WebwriterCodeSql` (`<webwriter-code-sql>`)
-Code widget for SQLite with tabular query results.
 
-Uses SQLite via sql.js. Each run starts with an empty in-memory database; use the same cell to create tables, insert data and query it. Each query result shows up to 500 rows in its own table.
+SQLite cell (sql.js) for practising SQL: every Run starts with an empty in-memory database, so the program must create and fill its tables before it queries them. Each statement that returns rows, such as `SELECT`, gets its own result table with up to 500 rows. `NULL` values are shown as `NULL` and blobs as hexadecimal `X'…'` literals.
 
-Signals: `output` (string), `failed` (boolean) and `table` (`{columns, rows}`, the first query result, or null).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-sql.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-sql.js"></script>
-<webwriter-code-sql></webwriter-code-sql>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
+- `table` (table): The first result table of the last run as `{columns, rows}` with string cells (`NULL` as "NULL"), or null when no statement is a query.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-sql.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-sql.js"></script>
-<webwriter-code-sql></webwriter-code-sql>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeSql.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeSql.convertTo` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ ...this.signals, table: computed(() => this.#table.get()) }` | ✗ |
-| `WebwriterCodeSql.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeSql.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `uninsertable: true` · `label: Code (SQL)` · `importFormats: .sql` · `exportFormats: .sql`
 
 ## `WebwriterCodeLua` (`<webwriter-code-lua>`)
-Code widget for Lua 5.4, powered by Wasmoon.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+Runnable Lua 5.4 cell (Wasmoon): `print` output is shown, and a program that prints nothing shows the value it returns, if any.
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-### Usage
+**Data block:** The program and its locked lines.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-lua.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-lua.js"></script>
-<webwriter-code-lua></webwriter-code-lua>
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-lua.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-lua.js"></script>
-<webwriter-code-lua></webwriter-code-lua>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeLua.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeLua.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeLua.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeLua.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `uninsertable: true` · `label: Code (Lua)` · `importFormats: .lua` · `exportFormats: .lua`
 
 ## `WebwriterCodeProlog` (`<webwriter-code-prolog>`)
-Code widget for Prolog facts, rules and queries, powered by Tau Prolog.
 
-Enter facts and rules in the editor and the goal in the Query field. The goal is saved in the `goal` attribute.
+Prolog cell (Tau Prolog): the program holds facts and rules, and Run answers the query in `goal`. Each solution is listed with its variable bindings (up to 100), or `false.` when there is none. The `lists` library is loaded. Text that the program writes, such as with `write/1`, appears before the answers.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `goal` | `string` | Required. The query that Run answers, as Prolog text such as `grandparent(ada, Who).`; a leading `?-` and the final period are optional. Readers can change it in the Query field. | `""` |
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-### Usage
+**Data block:** The program and its locked lines.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-prolog.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-prolog.js"></script>
-<webwriter-code-prolog></webwriter-code-prolog>
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-prolog.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-prolog.js"></script>
-<webwriter-code-prolog></webwriter-code-prolog>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeProlog.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeProlog.convertTo` | - | - | - | ✗ |
-| `goal` (`goal`) | `string` | The Prolog goal evaluated when Run is pressed. | `""` | ✓ |
-| `WebwriterCodeProlog.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeProlog.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `uninsertable: true` · `label: Code (Prolog)` · `importFormats: .pl, .pro` · `exportFormats: .pl`
 
 ## `WebwriterCodeScheme` (`<webwriter-code-scheme>`)
-Code widget for Scheme, powered by BiwaScheme.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+Runnable Scheme cell (BiwaScheme): the output is what the program displays, followed by the value of its last expression.
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-### Usage
+**Data block:** The program and its locked lines.
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-scheme.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-scheme.js"></script>
-<webwriter-code-scheme></webwriter-code-scheme>
+<details>
+<summary>JSON Schema</summary>
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-scheme.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-scheme.js"></script>
-<webwriter-code-scheme></webwriter-code-scheme>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeScheme.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeScheme.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeScheme.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeScheme.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `uninsertable: true` · `label: Code (Scheme)` · `importFormats: .scm, .ss` · `exportFormats: .scm`
 
 ## `WebwriterCodeC` (`<webwriter-code-c>`)
-Code widget for C.
 
-C and C++ share one compiler (Clang) and sysroot. They target WASI, with C++ exceptions disabled in the bundled sysroot.
+Runnable C cell (Clang, compiled to WebAssembly with WASI): write a complete program with `int main(void)` and the C standard library, printing with `printf` or `puts`. Compiler errors and the output are shown as text; a nonzero exit status is reported after the output.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-c.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-c.js"></script>
-<webwriter-code-c></webwriter-code-c>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-c.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-c.js"></script>
-<webwriter-code-c></webwriter-code-c>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeC.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeC.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeC.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeC.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (C)` · `uninsertable: true` · `importFormats: .c` · `exportFormats: .c`
 
 ## `WebwriterCodeCpp` (`<webwriter-code-cpp>`)
-Code widget for C++.
 
-C and C++ share one compiler (Clang) and sysroot. They target WASI, with C++ exceptions disabled in the bundled sysroot.
+Runnable C++ cell (Clang, compiled to WebAssembly with WASI): write a complete program with `int main()` and the standard library, such as `iostream` and `vector`. Exceptions are disabled, so `throw` and `try` do not compile. Compiler errors and the output are shown as text; a nonzero exit status is reported after the output.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-cpp.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-cpp.js"></script>
-<webwriter-code-cpp></webwriter-code-cpp>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-cpp.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-cpp.js"></script>
-<webwriter-code-cpp></webwriter-code-cpp>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeCpp.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeCpp.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeCpp.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeCpp.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (C++)` · `uninsertable: true` · `importFormats: .cpp, .cc, .cxx` · `exportFormats: .cpp`
 
 ## `WebwriterCodeCsharp` (`<webwriter-code-csharp>`)
-Code widget for C#.
 
-Uses Roslyn and the browser .NET 10 framework and exposes console output.
+Runnable C# cell (Roslyn and .NET 10 in the browser): top-level statements work, such as `Console.WriteLine("Hello");`, and `Console` output is shown. A returned exit code is ignored, so it does not set `failed`.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-csharp.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-csharp.js"></script>
-<webwriter-code-csharp></webwriter-code-csharp>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-csharp.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-csharp.js"></script>
-<webwriter-code-csharp></webwriter-code-csharp>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeCsharp.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeCsharp.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeCsharp.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeCsharp.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (C#)` · `uninsertable: true` · `importFormats: .cs` · `exportFormats: .cs`
 
 ## `WebwriterCodePhp` (`<webwriter-code-php>`)
-Code widget for PHP.
 
-Runs PHP 8.4 from WordPress Playground.
+Runnable PHP 8.4 cell (WordPress Playground's PHP build): `echo` output is shown, followed by warnings and errors. The opening `<?php` tag is optional.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-php.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-php.js"></script>
-<webwriter-code-php></webwriter-code-php>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-php.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-php.js"></script>
-<webwriter-code-php></webwriter-code-php>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodePhp.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodePhp.convertTo` | - | - | - | ✗ |
-| `WebwriterCodePhp.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodePhp.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (PHP)` · `uninsertable: true` · `importFormats: .php` · `exportFormats: .php`
 
 ## `WebwriterCodeGo` (`<webwriter-code-go>`)
-Code widget for Go.
 
-Go 1.27.4 compiler and linker, with a subset of the standard library.
+Runnable Go cell (Go 1.27 compiler and linker in the browser, compiled to WASI): write `package main` with `func main()`, printing with `fmt`. Only a subset of the standard library is available. Compiler errors and the output are shown as text.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-go.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-go.js"></script>
-<webwriter-code-go></webwriter-code-go>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-go.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-go.js"></script>
-<webwriter-code-go></webwriter-code-go>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeGo.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeGo.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeGo.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeGo.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (Go)` · `uninsertable: true` · `importFormats: .go` · `exportFormats: .go`
 
 ## `WebwriterCodeRust` (`<webwriter-code-rust>`)
-Code widget for Rust.
 
-Runs rustc's Miri interpreter via LiveCodes on a single source file with the bundled standard library. Offline HTML export needs network access to fetch the toolchain from its CDN; the saved HTML runs with networking disabled.
+Runnable Rust cell (rustc's Miri interpreter via LiveCodes): write one source file with `fn main()` that uses only the standard library; `println!` output is shown and panics are reported.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-rust.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-rust.js"></script>
-<webwriter-code-rust></webwriter-code-rust>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-rust.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-rust.js"></script>
-<webwriter-code-rust></webwriter-code-rust>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeRust.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeRust.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeRust.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeRust.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (Rust)` · `uninsertable: true` · `importFormats: .rs` · `exportFormats: .rs`
 
 ## `WebwriterCodeShell` (`<webwriter-code-shell>`)
-Code widget for Bash.
 
-Bash-compatible shell via just-bash, with a virtual filesystem and bundled commands.
+Runnable Bash cell (just-bash): a Bash-compatible shell with a virtual file system and common commands such as `echo`, `ls`, `grep`, `sed`, `awk` and `sort`. Each Run starts with a fresh file system; the output is stdout, then stderr, then a note about a nonzero exit status.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
-```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-shell.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-shell.js"></script>
-<webwriter-code-shell></webwriter-code-shell>
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
 
-```html
-<link href="@webwriter/code/widgets/webwriter-code-shell.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-shell.js"></script>
-<webwriter-code-shell></webwriter-code-shell>
-```
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeShell.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeShell.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeShell.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeShell.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
-
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
-
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
-
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
-
-## Editing config
-| Name | Value |
-| :--: | :---------: |
-
-
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
-
-*No public slots, events, or custom CSS properties.*
-
+**Editing config:** `label: Code (Bash)` · `uninsertable: true` · `importFormats: .sh` · `exportFormats: .sh`
 
 ## `WebwriterCodeHaskell` (`<webwriter-code-haskell>`)
-Code widget for Haskell, powered by MicroHs.
 
-Runs a single `Main` module with `main :: IO ()`. The compiler includes MicroHs's base library and loads optional packages such as QuickCheck, Parsec and mtl on demand; offline HTML includes all 43 optional packages so readers can change imports after export. MicroHs supports extended Haskell 2010, with gaps including Template Haskell and type families. The cell captures text output; canvas and audio APIs are not available.
+Runnable Haskell cell (MicroHs): write a single `Main` module with `main :: IO ()`; its text output is shown. Optional packages such as QuickCheck, Parsec and mtl load when imported. MicroHs supports extended Haskell 2010, with gaps including Template Haskell and type families. Canvas and audio APIs are not available.
 
-Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
+**Shared attributes:** `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `showexecutiontime`, `hide-execution-count` (see Shared attributes).
 
-Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+**Data block:** The program and its locked lines.
 
-### Usage
+<details>
+<summary>JSON Schema</summary>
 
-Use with a CDN (e.g. [jsdelivr](https://jsdelivr.com)):
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/program.schema.json",
+  "title": "Code cell program",
+  "description": "A code cell's program. An empty block is an empty program.",
+  "type": "object",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "The source text, with \\n for line breaks. Write each < as \\u003c, as WebWriter does, so that no </script> ends the block."
+    },
+    "lockedLines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "description": "One-based numbers of the lines of `code` that readers cannot edit: line 1 is the text before the first \\n, line n the text after the (n-1)th \\n, blank lines included. Numbers past the last line are ignored. Any change touching a locked line is refused, joining the next line to it included, so lock every given line (each function header too) and none of the lines readers write. Locked lines still run, and the locks move with the text when readers add or remove lines."
+    }
+  }
+}
+```
+
+</details>
+
+**Signals:**
+- `output` (string): The text of the last run's output, or its error messages.
+- `failed` (boolean): True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`.
+
+**Properties:**
+- `executionTime`: The execution time in milliseconds of the last code run.
+- `executionCount`: The number of times the code has been executed.
+- `results`: The results from the last code execution.
+- `diagnostics`: Compilation or runtime errors from the last code execution.
+- `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
+- `lockedLines`: The lines readers cannot edit: `lockedLines` in the data block, or the legacy `lockedlines` attribute (a JSON array) when the block has none.
+- `showExecutionCount`: Whether the run button displays the execution count.
+
+**CSS parts:**
+- `editor`: The code editor.
+- `output`: The area for results, console lines and tables.
+
+**Methods:**
+- `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
+- `toPre()`: The program as a `pre` element with a `code` child (conversion).
+- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
+- `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
+
+**Editing config:** `label: Code (Haskell)` · `uninsertable: true` · `importFormats: .hs` · `exportFormats: .hs`
+
+## Shared attributes
+Shared by `<webwriter-code-javascript>`, `<webwriter-code-html>`, `<webwriter-code-java>`, `<webwriter-code-typescript>`, `<webwriter-code-python>`, `<webwriter-code-webassembly>`, `<webwriter-code-sql>`, `<webwriter-code-lua>`, `<webwriter-code-prolog>`, `<webwriter-code-scheme>`, `<webwriter-code-c>`, `<webwriter-code-cpp>`, `<webwriter-code-csharp>`, `<webwriter-code-php>`, `<webwriter-code-go>`, `<webwriter-code-rust>`, `<webwriter-code-shell>`, `<webwriter-code-haskell>`:
+
+| Name (Attribute Name) | Type | Description | Default |
+| :-- | :-- | :-- | :-- |
+| `disableExecution` (`disable-execution`) | `boolean` | Shows the program without Run and Clear Output buttons and never runs it, even with `autorun`; offline HTML then leaves out its runtime. Readers can still edit unlocked lines. | - |
+| `autorun` | `boolean` | Runs the program once when the cell loads, for readers too, so its output (printed text, SQL result tables or the rendered page) shows without pressing Run. | - |
+| `autocomplete` | `boolean` | The editor suggests completions while typing. | - |
+| `hideCode` (`hide-code`) | `boolean` | Readers do not see the cell at all (editor, Run button and output); authors see it dimmed. | - |
+| `showexecutiontime` | `boolean` | Shows the duration of the last run in milliseconds next to the Run button. | - |
+| `hideExecutionCount` (`hide-execution-count`) | `boolean` | The Run button reads "Run" instead of "Run (n)" with the number of runs. | - |
+
+## Examples
+Markup from the package's snippets: the most complete example of each widget variant, and one from each snippet. `…` marks a data URL shortened to its media type. Copy the structure and attribute encoding, then replace the content.
+
+<details>
+<summary>Code (HTML): <code>&lt;webwriter-code-html&gt;</code></summary>
+
 ```html
-<link href="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-haskell.css" rel="stylesheet">
-<script type="module" src="https://cdn.jsdelivr.net/npm/@webwriter/code/widgets/webwriter-code-haskell.js"></script>
-<webwriter-code-haskell></webwriter-code-haskell>
+<webwriter-code-html></webwriter-code-html>
 ```
 
-Or use with a bundler (e.g. [Vite](https://vite.dev)):
+</details>
 
-```
-npm install @webwriter/code
-```
+<details>
+<summary>Code (Java): <code>&lt;webwriter-code-java&gt;</code></summary>
 
 ```html
-<link href="@webwriter/code/widgets/webwriter-code-haskell.css" rel="stylesheet">
-<script type="module" src="@webwriter/code/widgets/webwriter-code-haskell.js"></script>
-<webwriter-code-haskell></webwriter-code-haskell>
+<webwriter-code-java><script type="application/json" slot="data">{"code":"public class CodeCell {\n  public static void main(String[] args) {\n    \n  }\n}"}</script></webwriter-code-java>
 ```
 
-## Fields
-| Name (Attribute Name) | Type | Description | Default | Reflects |
-| :-------------------: | :--: | :---------: | :-----: | :------: |
-| `WebwriterCodeHaskell.convertFrom` | - | - | - | ✗ |
-| `WebwriterCodeHaskell.convertTo` | - | - | - | ✗ |
-| `WebwriterCodeHaskell.optionGroups` | `object` | - | `{ execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) }, editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) }, results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) }, }` | ✗ |
-| `WebwriterCodeHaskell.actions` | `object` | - | `{ resetExecutionCount: { group: "results", label: drawerText( { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, (msg) => msg("Reset execution count"), ), }, }` | ✗ |
-| `msg` | - | - | - | ✗ |
-| `signals` | `Record<string, { get(): unknown }>` | Signals other widgets can read: `output` (string) is the text of the last run's output, or its error messages;<br>`failed` (boolean) is true when the last run ended with an error or logged one to the console. | `{ output: computed(() => this.#output.get()), failed: computed(() => this.#failed.get()), }` | ✗ |
-| `executionTime` | `number` | The execution time in milliseconds of the last code run. | `0` | ✗ |
-| `executionCount` | `number` | The number of times the code has been executed. | `0` | ✗ |
-| `results` | `CodeResult[]` | The results from the last code execution. | `[]` | ✗ |
-| `diagnostics` | `Diagnostic[]` | Compilation or runtime errors from the last code execution. | `[]` | ✗ |
-| `code` | - | The authored source in the JSON data block, or in a legacy code attribute. | - | ✗ |
-| `lockedLines` | `number[]` | The authored, one-based line numbers locked for readers. | - | ✗ |
-| `showExecutionCount` | - | Whether the run button displays the execution count. | - | ✗ |
+</details>
 
-*Fields including [properties](https://developer.mozilla.org/en-US/docs/Glossary/Property/JavaScript) and [attributes](https://developer.mozilla.org/en-US/docs/Glossary/Attribute) define the current state of the widget and offer customization options.*
+<details>
+<summary>Code (SQL): <code>&lt;webwriter-code-sql&gt;</code></summary>
 
-## Methods
-| Name | Description | Parameters |
-| :--: | :---------: | :-------: |
-| `offlineAssets` | - | `element: Element`
-| `loadPre` | Takes the program from a `pre` element (conversion). Declines when the fragment has none. | `fragment: DocumentFragment`
-| `toPre` | The program as a `pre` element with a `code` child (conversion). | -
-| `importSource` | Reads a source file and returns the function that replaces the program with it (import). | `file: File`
-| `exportSource` | The program as a source file with the language's extension (export). Locked lines are not part of the file. | -
-| `resetExecutionCount` | - | -
+```html
+<webwriter-code-sql>
+  <script type="application/json" slot="data">{"code":"CREATE TABLE books (title TEXT, published INTEGER);\nINSERT INTO books VALUES\n  ('The Hobbit', 1937),\n  ('A Wizard of Earthsea', 1968),\n  ('The Left Hand of Darkness', 1969);\n\nSELECT title, published\nFROM books\nORDER BY published;"}</script>
+</webwriter-code-sql>
+```
 
-*[Methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Method_definitions) allow programmatic access to the widget.*
+</details>
 
-## CSS parts
-| Name | Description |
-| :--: | :---------: |
-| editor | The code editor. |
-| output | The area for results, console lines and tables. |
+<details>
+<summary>Code (Lua): <code>&lt;webwriter-code-lua&gt;</code></summary>
 
-*[CSS parts](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_shadow_parts) allow freely styling internals of the widget with CSS.*
+```html
+<webwriter-code-lua>
+  <script type="application/json" slot="data">{"code":"local fruits = {\"apple\", \"pear\", \"plum\"}\nfor index, fruit in ipairs(fruits) do\n    print(index, fruit)\nend"}</script>
+</webwriter-code-lua>
+```
 
-## Editing config
-| Name | Value |
-| :--: | :---------: |
+</details>
 
+<details>
+<summary>Code (Prolog): <code>&lt;webwriter-code-prolog&gt;</code></summary>
 
-*The [editing config](https://webwriter.app/docs/packages/configuring/#editingconfig) defines how explorable authoring tools such as [WebWriter](https://webwriter.app) treat the widget.*
+```html
+<webwriter-code-prolog goal="grandparent(ada, Who).">
+  <script type="application/json" slot="data">{"code":"parent(ada, grace).\nparent(grace, linus).\nparent(grace, alan).\n\ngrandparent(X, Y) :- parent(X, Z), parent(Z, Y)."}</script>
+</webwriter-code-prolog>
+```
 
-*No public slots, events, or custom CSS properties.*
+</details>
 
+<details>
+<summary>Code (Scheme): <code>&lt;webwriter-code-scheme&gt;</code></summary>
+
+```html
+<webwriter-code-scheme>
+  <script type="application/json" slot="data">{"code":"(define (square x) (* x x))\n(map square '(1 2 3 4 5))"}</script>
+</webwriter-code-scheme>
+```
+
+</details>
+
+<details>
+<summary>Code (C): <code>&lt;webwriter-code-c&gt;</code></summary>
+
+```html
+<webwriter-code-c>
+  <script type="application/json" slot="data">{"code": "#include \u003cstdio.h>\n\nint main(void) {\n    puts(\"Hello from C\");\n    return 0;\n}"}</script>
+</webwriter-code-c>
+```
+
+</details>
+
+<details>
+<summary>Code (C++): <code>&lt;webwriter-code-cpp&gt;</code></summary>
+
+```html
+<webwriter-code-cpp>
+  <script type="application/json" slot="data">{"code": "#include \u003ciostream>\n\nint main() {\n    std::cout \u003c\u003c \"Hello from C++\" \u003c\u003c std::endl;\n}"}</script>
+</webwriter-code-cpp>
+```
+
+</details>
+
+<details>
+<summary>Code (C#): <code>&lt;webwriter-code-csharp&gt;</code></summary>
+
+```html
+<webwriter-code-csharp>
+  <script type="application/json" slot="data">{"code": "using System;\n\nConsole.WriteLine(\"Hello from C#\");"}</script>
+</webwriter-code-csharp>
+```
+
+</details>
+
+<details>
+<summary>Code (PHP): <code>&lt;webwriter-code-php&gt;</code></summary>
+
+```html
+<webwriter-code-php>
+  <script type="application/json" slot="data">{"code": "\u003c?php\n\necho \"Hello from PHP\\n\";"}</script>
+</webwriter-code-php>
+```
+
+</details>
+
+<details>
+<summary>Code (Go): <code>&lt;webwriter-code-go&gt;</code></summary>
+
+```html
+<webwriter-code-go>
+  <script type="application/json" slot="data">{"code": "package main\n\nimport \"fmt\"\n\nfunc main() {\n    fmt.Println(\"Hello from Go\")\n}"}</script>
+</webwriter-code-go>
+```
+
+</details>
+
+<details>
+<summary>Code (Rust): <code>&lt;webwriter-code-rust&gt;</code></summary>
+
+```html
+<webwriter-code-rust>
+  <script type="application/json" slot="data">{"code": "fn main() {\n    println!(\"Hello from Rust\");\n}"}</script>
+</webwriter-code-rust>
+```
+
+</details>
+
+<details>
+<summary>Code (Bash): <code>&lt;webwriter-code-shell&gt;</code></summary>
+
+```html
+<webwriter-code-shell>
+  <script type="application/json" slot="data">{"code": "for value in Hello from Bash; do\n    printf \"%s \" \"$value\"\ndone\nprintf \"\\n\""}</script>
+</webwriter-code-shell>
+```
+
+</details>
+
+<details>
+<summary>Code (Haskell): <code>&lt;webwriter-code-haskell&gt;</code></summary>
+
+```html
+<webwriter-code-haskell>
+  <script type="application/json" slot="data">{"code":"main :: IO ()\nmain = print (sum (map (^ 2) [1 .. 10]))"}</script>
+</webwriter-code-haskell>
+```
+
+</details>
+
+## Snippets
+Examples and templates that WebWriter inserts as they are: Code (HTML) (`@webwriter/code/snippets/HTML.html`), Code (Java) (`@webwriter/code/snippets/java.html`), Code (SQL) (`@webwriter/code/snippets/sql.html`), Code (Lua) (`@webwriter/code/snippets/lua.html`), Code (Prolog) (`@webwriter/code/snippets/prolog.html`), Code (Scheme) (`@webwriter/code/snippets/scheme.html`), Code (C) (`@webwriter/code/snippets/c.html`), Code (C++) (`@webwriter/code/snippets/cpp.html`), Code (C#) (`@webwriter/code/snippets/csharp.html`), Code (PHP) (`@webwriter/code/snippets/php.html`), Code (Go) (`@webwriter/code/snippets/go.html`), Code (Rust) (`@webwriter/code/snippets/rust.html`), Code (Bash) (`@webwriter/code/snippets/shell.html`), Code (Haskell) (`@webwriter/code/snippets/haskell.html`).
+
+*Attributes configure a widget in HTML; properties, methods and events are its JavaScript API. Signals are values a widget publishes; a widget with an id publishes them as `#id[signal]`, which another widget's effect attribute reads. Editing config describes how [WebWriter](https://webwriter.app) treats the widget.*
+<!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.15.0*
+*Generated with @webwriter/build@1.16.0*

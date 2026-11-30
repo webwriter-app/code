@@ -43,11 +43,31 @@ self.onmessage = async ({
         await pyodide.runPythonAsync(code);
         self.postMessage({ results: stdout });
     } catch (error) {
+        // `sys.exit()` and `sys.exit(0)` end a program successfully, as they do in a script.
+        if (pyodide && (error as { type?: unknown }).type === "SystemExit" && exitedCleanly(pyodide)) {
+            self.postMessage({ results: stdout });
+            return;
+        }
         self.postMessage({
             error: error instanceof Error ? error.message : String(error),
+            // What the program printed before the exception.
+            results: stdout,
             initializationError: !pyodide,
         });
     } finally {
         stdout = "";
     }
 };
+
+/** Whether the SystemExit that ended the run has exit status 0: its code is None or the integer 0. */
+function exitedCleanly(python: NonNullable<typeof pyodide>) {
+    const scope = python.toPy({});
+    try {
+        const check = "import sys\ncode = sys.last_exc.code\ncode is None or isinstance(code, int) and code == 0";
+        return python.runPython(check, { globals: scope }) === true;
+    } catch {
+        return false;
+    } finally {
+        scope.destroy();
+    }
+}

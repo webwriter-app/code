@@ -7,13 +7,7 @@ import { offlineRuntimeAssets } from "../model/runtime-assets";
 import { sourceConversions } from "../model/source-files";
 
 /**
- * Code widget for C#.
- *
- * Uses Roslyn and the browser .NET 10 framework and exposes console output.
- *
- * Conversions: a `pre` element converts both ways, and a source file with the language's extension is imported or exported (the import replaces the program and clears locked lines; an export drops locked lines and run results).
- *
- * Signals: `output` (string) is the text of the last run, or its error messages; `failed` (boolean) is true after an error.
+ * Runnable C# cell (Roslyn and .NET 10 in the browser): top-level statements work, such as `Console.WriteLine("Hello");`, and `Console` output is shown. A returned exit code is ignored, so it does not set `failed`.
  *
  * @part editor - The code editor.
  * @part output - The area for results, console lines and tables.
