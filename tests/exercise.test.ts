@@ -155,6 +155,7 @@ describe("code exercises", function () {
       csharp: "using System;\nint a = int.Parse(Console.ReadLine()!);\nint b = int.Parse(Console.ReadLine()!);\nConsole.WriteLine(a + b);",
       php: '<?php $a = (int) fgets(STDIN); $b = (int) trim(fgets(STDIN)); echo $a + $b, "\\n";',
       haskell: "main :: IO ()\nmain = do\n  a <- readLn :: IO Int\n  b <- readLn :: IO Int\n  print (a + b)",
+      java: "import java.util.Scanner;\npublic class Main {\n  public static void main(String[] args) {\n    Scanner in = new Scanner(System.in);\n    System.out.println(in.nextInt() + in.nextInt());\n  }\n}",
     };
     for (const [language, code] of Object.entries(programs)) {
       it(`${language} reads the Input field`, async function () {
@@ -521,6 +522,20 @@ describe("code exercises", function () {
       await runTests(widget, 100000);
       assert.deepEqual(testStates(widget), ["failed", "passed"]);
       assert.include(part(widget, ".test-list")!.textContent!, "The test took too long.");
+    });
+
+    it("tests Java programs that read standard input", async function () {
+      this.timeout(120000);
+      const tests = [
+        { stdin: "3\n4\n", expected: "7" },
+        { stdin: "a b\n", expected: "2 words" },
+      ];
+      const code =
+        "import java.io.*;\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader in = new BufferedReader(new InputStreamReader(System.in));\n    String first = in.readLine();\n    String second = in.readLine();\n    if (second == null) System.out.println(first.split(\" \").length + \" words\");\n    else System.out.println(Integer.parseInt(first) + Integer.parseInt(second));\n  }\n}";
+      const widget = await mountExercise("java", { code }, `tests='${attribute(tests)}'`);
+      assert.isTrue(widget.inputSupported);
+      await runTests(widget, 110000);
+      assert.deepEqual(testStates(widget), ["passed", "passed"]);
     });
   });
 

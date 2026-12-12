@@ -233,7 +233,7 @@ export abstract class Code extends Settings(LitElementWw, {
         group: "editor",
         label: drawerText({ en: "Hide code", de: "Code ausblenden" }, (msg) => msg("Hide code")),
     },
-    /** Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java. */
+    /** Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly. */
     showInput: {
         type: Boolean,
         attribute: "show-input",

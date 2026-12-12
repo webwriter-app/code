@@ -3,7 +3,8 @@ import { load } from "./teavm-runtime.js";
 self.onmessage = async (event) => {
     const caches: Record<"stdout" | "stderr", string> = { stdout: "", stderr: "" };
 
-    const { wasm, mainClass } = event.data;
+    // The entry class takes standard input as its only argument (java-stdin.ts).
+    const { wasm, stdin = "" } = event.data as { wasm: Uint8Array; stdin?: string };
     const outputTeaVM = await load(wasm, {
         installImports(o) {
             const makePutchar = (type: "stdout" | "stderr") => (c: number) => {
@@ -37,13 +38,13 @@ self.onmessage = async (event) => {
         self.postMessage({
             type: "terminated",
             success: false,
-            error: `Error: Main method not found in class ${mainClass}, please define the main method as:\n  public static void main(String[] args)`,
+            error: "Error: the program has no entry point",
         });
         return;
     }
 
     try {
-        mainMethod([]);
+        mainMethod([stdin]);
         flush();
         self.postMessage({
             type: "terminated",
