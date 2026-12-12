@@ -134,6 +134,7 @@ Runnable JavaScript cell: readers edit the program, press Run and see its consol
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -155,7 +156,8 @@ Runnable JavaScript cell: readers edit the program, press Run and see its consol
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (JavaScript)` · `importFormats: .js, .mjs` · `exportFormats: .js` · `content: widget? p? widget?`
 
@@ -214,6 +216,7 @@ Live HTML editor: readers edit an HTML page or fragment, which may include `<sty
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -236,13 +239,14 @@ Live HTML editor: readers edit an HTML page or fragment, which may include `<sty
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (HTML)` · `importFormats: .html, .htm` · `exportFormats: .html`
 
 ## `WebwriterCodeJava` (`<webwriter-code-java>`)
 
-Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` with `public static void main(String[] args)`; the first `public class` in the code is the one that runs. `System.out` and `System.err` output is shown, and compiler errors are listed with line numbers. `System.err` lines are red but do not set `failed`; an uncaught exception does.
+Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` with `public static void main(String[] args)`; the first `public class` in the code is the one that runs. `System.out` and `System.err` output is shown, and compiler errors are listed with line numbers. Programs read standard input with `Scanner(System.in)`, `BufferedReader(new InputStreamReader(System.in))` or `System.in.read()`. `System.err` lines are red but do not set `failed`; an uncaught exception does.
 
 **Shared attributes:** `tests`, `solution`, `disable-execution`, `autorun`, `autocomplete`, `hide-code`, `show-input`, `showexecutiontime`, `hide-execution-count`, `grading-method`, `points`, `label`, `hide-scoring`, `rubric`, `compare`, `tolerance` (see Shared attributes).
 
@@ -295,6 +299,7 @@ Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` 
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -316,7 +321,8 @@ Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` 
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `uninsertable: true` · `label: Code (Java)` · `importFormats: .java` · `exportFormats: .java` · `content: widget? p? widget?`
 
@@ -375,6 +381,7 @@ Runnable TypeScript cell: the program is transpiled without type checking (synta
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -396,7 +403,8 @@ Runnable TypeScript cell: the program is transpiled without type checking (synta
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (TypeScript)` · `importFormats: .ts` · `exportFormats: .ts` · `content: widget? p? widget?`
 
@@ -455,6 +463,7 @@ Runnable Python 3 cell (Pyodide): readers edit the program, press Run and see wh
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -476,7 +485,8 @@ Runnable Python 3 cell (Pyodide): readers edit the program, press Run and see wh
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (Python)` · `importFormats: .py` · `exportFormats: .py` · `content: widget? p? widget?`
 
@@ -535,6 +545,7 @@ Runnable WebAssembly Text Format (WAT) cell, assembled with WABT: the module mus
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -556,7 +567,8 @@ Runnable WebAssembly Text Format (WAT) cell, assembled with WABT: the module mus
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (WebAssembly)` · `importFormats: .wat, .wast` · `exportFormats: .wat` · `content: widget? p? widget?`
 
@@ -616,6 +628,7 @@ SQLite cell (sql.js) for practising SQL: every Run starts with an empty in-memor
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -637,7 +650,8 @@ SQLite cell (sql.js) for practising SQL: every Run starts with an empty in-memor
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `uninsertable: true` · `label: Code (SQL)` · `importFormats: .sql` · `exportFormats: .sql` · `content: widget? p? widget?`
 
@@ -696,6 +710,7 @@ Runnable Lua 5.4 cell (Wasmoon): `print` output is shown, and a program that pri
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -717,7 +732,8 @@ Runnable Lua 5.4 cell (Wasmoon): `print` output is shown, and a program that pri
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `uninsertable: true` · `label: Code (Lua)` · `importFormats: .lua` · `exportFormats: .lua` · `content: widget? p? widget?`
 
@@ -780,6 +796,7 @@ Prolog cell (Tau Prolog): the program holds facts and rules, and Run answers the
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -801,7 +818,8 @@ Prolog cell (Tau Prolog): the program holds facts and rules, and Run answers the
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `uninsertable: true` · `label: Code (Prolog)` · `importFormats: .pl, .pro` · `exportFormats: .pl` · `content: widget? p? widget?`
 
@@ -860,6 +878,7 @@ Runnable Scheme cell (BiwaScheme): the output is what the program displays, foll
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -881,7 +900,8 @@ Runnable Scheme cell (BiwaScheme): the output is what the program displays, foll
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `uninsertable: true` · `label: Code (Scheme)` · `importFormats: .scm, .ss` · `exportFormats: .scm` · `content: widget? p? widget?`
 
@@ -940,6 +960,7 @@ Runnable C cell (Clang, compiled to WebAssembly with WASI): write a complete pro
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -961,7 +982,8 @@ Runnable C cell (Clang, compiled to WebAssembly with WASI): write a complete pro
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (C)` · `uninsertable: true` · `importFormats: .c` · `exportFormats: .c` · `content: widget? p? widget?`
 
@@ -1020,6 +1042,7 @@ Runnable C++ cell (Clang, compiled to WebAssembly with WASI): write a complete p
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1041,7 +1064,8 @@ Runnable C++ cell (Clang, compiled to WebAssembly with WASI): write a complete p
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (C++)` · `uninsertable: true` · `importFormats: .cpp, .cc, .cxx` · `exportFormats: .cpp` · `content: widget? p? widget?`
 
@@ -1100,6 +1124,7 @@ Runnable C# cell (Roslyn and .NET 10 in the browser): top-level statements work,
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1121,7 +1146,8 @@ Runnable C# cell (Roslyn and .NET 10 in the browser): top-level statements work,
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (C#)` · `uninsertable: true` · `importFormats: .cs` · `exportFormats: .cs` · `content: widget? p? widget?`
 
@@ -1180,6 +1206,7 @@ Runnable PHP 8.4 cell (WordPress Playground's PHP build): `echo` output is shown
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1201,7 +1228,8 @@ Runnable PHP 8.4 cell (WordPress Playground's PHP build): `echo` output is shown
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (PHP)` · `uninsertable: true` · `importFormats: .php` · `exportFormats: .php` · `content: widget? p? widget?`
 
@@ -1260,6 +1288,7 @@ Runnable Go cell (Go 1.27 compiler and linker in the browser, compiled to WASI):
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1281,7 +1310,8 @@ Runnable Go cell (Go 1.27 compiler and linker in the browser, compiled to WASI):
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (Go)` · `uninsertable: true` · `importFormats: .go` · `exportFormats: .go` · `content: widget? p? widget?`
 
@@ -1340,6 +1370,7 @@ Runnable Rust cell (rustc's Miri interpreter via LiveCodes): write one source fi
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1361,7 +1392,8 @@ Runnable Rust cell (rustc's Miri interpreter via LiveCodes): write one source fi
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (Rust)` · `uninsertable: true` · `importFormats: .rs` · `exportFormats: .rs` · `content: widget? p? widget?`
 
@@ -1420,6 +1452,7 @@ Runnable Bash cell (just-bash): a Bash-compatible shell with a virtual file syst
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1441,7 +1474,8 @@ Runnable Bash cell (just-bash): a Bash-compatible shell with a virtual file syst
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (Bash)` · `uninsertable: true` · `importFormats: .sh` · `exportFormats: .sh` · `content: widget? p? widget?`
 
@@ -1500,6 +1534,7 @@ Runnable Haskell cell (MicroHs): write a single `Main` module with `main :: IO (
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1521,7 +1556,8 @@ Runnable Haskell cell (MicroHs): write a single `Main` module with `main :: IO (
 - `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
-- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors).
+- `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
+- `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
 **Editing config:** `label: Code (Haskell)` · `uninsertable: true` · `importFormats: .hs` · `exportFormats: .hs` · `content: widget? p? widget?`
 
@@ -1530,13 +1566,13 @@ Shared by `<webwriter-code-javascript>`, `<webwriter-code-html>`, `<webwriter-co
 
 | Name (Attribute Name) | Type | Description | Default |
 | :-- | :-- | :-- | :-- |
-| `tests` | `CodeTest[]` | The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{"stdin": "2 3\n", "expected": "5"}` runs the program with that standard input and compares what it prints; a function test `{"call": "add", "args": [2, 3], "returns": 5}` (JavaScript, TypeScript and Python) calls a function of the program. `"hidden": true` keeps a test's details from learners, and `"name"` labels it. The widget obfuscates the value when an author opens the document; plain JSON is accepted. | `[]` |
+| `tests` | `CodeTest[]` | The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{"stdin": "2 3\n", "expected": "5"}` runs the program with that standard input and compares what it prints; a function test `{"call": "add", "args": [2, 3], "returns": 5}` (JavaScript, TypeScript and Python) calls a function of the program; a code test `{"code": "assert add(2, 3) == 5"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP) runs the program followed by its code and passes when the run ends without an error, or with `expected` when it prints that. `"hidden": true` keeps a test's details from learners, and `"name"` labels it. The widget obfuscates the value when an author opens the document; plain JSON is accepted. | `[]` |
 | `solution` | `string` | The model solution of an exercise, which learners see after submitting: the program text, obfuscated when an author opens the document. Plain text and a JSON string are accepted. | `""` |
 | `disableExecution` (`disable-execution`) | `boolean` | Shows the program without Run and Clear Output buttons and never runs it, even with `autorun`; offline HTML then leaves out its runtime. Readers can still edit unlocked lines. | - |
 | `autorun` | `boolean` | Runs the program once when the cell loads, for readers too, so its output (printed text, SQL result tables or the rendered page) shows without pressing Run. | - |
 | `autocomplete` | `boolean` | The editor suggests completions while typing. | - |
 | `hideCode` (`hide-code`) | `boolean` | Readers do not see the cell at all (editor, Run button and output); authors see it dimmed. | - |
-| `showInput` (`show-input`) | `boolean` | Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java. | - |
+| `showInput` (`show-input`) | `boolean` | Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly. | - |
 | `showexecutiontime` | `boolean` | Shows the duration of the last run in milliseconds next to the Run button. | - |
 | `hideExecutionCount` (`hide-execution-count`) | `boolean` | The Run button reads "Run" instead of "Run (n)" with the number of runs. | - |
 | `gradingMethod` (`grading-method`) | `"partial" \| "pass-fail" \| "self-assess" \| "ungraded"` | How an exercise is scored. `partial` (default): the share of tests passed. `pass-fail`: all points only when every test passes. `self-assess`: learners tick the `rubric` criteria after submitting. `ungraded`: submitted without a score. A cell is an exercise when it has tests, or with `self-assess` or `ungraded`. With `disable-execution`, tests cannot run and an exercise is ungraded. | `"partial"` |

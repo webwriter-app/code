@@ -60,7 +60,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -157,6 +157,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -279,6 +289,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -286,7 +305,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -354,7 +373,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -532,7 +551,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -606,7 +625,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -856,7 +875,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -953,6 +972,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -1075,6 +1104,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -1082,7 +1120,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -1150,7 +1188,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -1328,7 +1366,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -1402,7 +1440,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -1652,7 +1690,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -1749,6 +1787,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -1871,6 +1919,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -1878,7 +1935,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -1946,7 +2003,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -2124,7 +2181,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -2198,7 +2255,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -2448,7 +2505,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -2545,6 +2602,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -2667,6 +2734,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -2674,7 +2750,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -2742,7 +2818,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -2920,7 +2996,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -2994,7 +3070,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -3248,7 +3324,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -3345,6 +3421,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -3467,6 +3553,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -3474,7 +3569,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -3542,7 +3637,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -3720,7 +3815,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -3794,7 +3889,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -4035,7 +4130,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -4132,6 +4227,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -4254,6 +4359,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -4261,7 +4375,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -4329,7 +4443,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -4507,7 +4621,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -4581,7 +4695,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -4779,7 +4893,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` with `public static void main(String[] args)`; the first `public class` in the code is the one that runs. `System.out` and `System.err` output is shown, and compiler errors are listed with line numbers. `System.err` lines are red but do not set `failed`; an uncaught exception does.",
+          "description": "Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` with `public static void main(String[] args)`; the first `public class` in the code is the one that runs. `System.out` and `System.err` output is shown, and compiler errors are listed with line numbers. Programs read standard input with `Scanner(System.in)`, `BufferedReader(new InputStreamReader(System.in))` or `System.in.read()`. `System.err` lines are red but do not set `failed`; an uncaught exception does.",
           "name": "WebwriterCodeJava",
           "cssParts": [
             {
@@ -4831,7 +4945,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -4928,6 +5042,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -5050,6 +5174,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -5057,7 +5190,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -5125,7 +5258,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -5303,7 +5436,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -5377,7 +5510,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -5627,7 +5760,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -5724,6 +5857,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -5846,6 +5989,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -5853,7 +6005,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -5921,7 +6073,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -6099,7 +6251,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -6173,7 +6325,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -6423,7 +6575,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -6520,6 +6672,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -6642,6 +6804,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -6649,7 +6820,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -6717,7 +6888,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -6895,7 +7066,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -6969,7 +7140,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -7219,7 +7390,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -7316,6 +7487,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -7438,6 +7619,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -7445,7 +7635,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -7513,7 +7703,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -7691,7 +7881,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -7765,7 +7955,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -8026,7 +8216,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -8123,6 +8313,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -8245,6 +8445,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -8252,7 +8461,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -8320,7 +8529,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -8475,7 +8684,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -8549,7 +8758,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -8831,7 +9040,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -8928,6 +9137,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -9050,6 +9269,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -9057,7 +9285,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -9125,7 +9353,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -9303,7 +9531,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -9377,7 +9605,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -9627,7 +9855,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -9724,6 +9952,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -9846,6 +10084,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -9853,7 +10100,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -9921,7 +10168,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -10099,7 +10346,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -10173,7 +10420,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -10423,7 +10670,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -10520,6 +10767,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -10642,6 +10899,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -10649,7 +10915,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -10717,7 +10983,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -10895,7 +11161,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -10969,7 +11235,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -11219,7 +11485,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -11316,6 +11582,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -11438,6 +11714,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -11445,7 +11730,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -11513,7 +11798,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -11691,7 +11976,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -11765,7 +12050,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -12015,7 +12300,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -12112,6 +12397,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -12234,6 +12529,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -12241,7 +12545,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -12309,7 +12613,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -12514,7 +12818,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -12588,7 +12892,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -12816,7 +13120,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -12913,6 +13217,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -13035,6 +13349,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -13042,7 +13365,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -13110,7 +13433,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -13288,7 +13611,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -13362,7 +13685,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -13612,7 +13935,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "attribute": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -13709,6 +14032,16 @@
               "kind": "field",
               "name": "functionsSupported",
               "description": "Whether tests can call a function of the program.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "codeTestsSupported",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -13831,6 +14164,15 @@
             },
             {
               "kind": "method",
+              "name": "stop",
+              "description": "Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python\ncells share). A stopped test run counts as not run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "runTests",
               "parameters": [
                 {
@@ -13838,7 +14180,7 @@
                   "default": "false"
                 }
               ],
-              "description": "Runs the tests on the program, or with `solution` on the model solution (authors).",
+              "description": "Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in\nworkers, so the page stays responsive; `stop()` ends the run.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
@@ -13906,7 +14248,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "attribute": "show-input",
               "reflects": true,
               "inheritedFrom": {
@@ -14084,7 +14426,7 @@
                 "text": "CodeTest[]"
               },
               "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget obfuscates\nthe value when an author opens the document; plain JSON is accepted.",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
               "fieldName": "tests",
               "inheritedFrom": {
                 "name": "Code",
@@ -14158,7 +14500,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL, WebAssembly and Java.",
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
               "inheritedFrom": {
                 "name": "Code",
                 "module": "src/components/code-template.ts"
