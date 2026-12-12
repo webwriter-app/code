@@ -500,6 +500,28 @@ describe("code exercises", function () {
       assert.isFalse(widget.running);
       assert.isFalse(widget.checkValidity());
     });
+
+    it("stops a Python run and starts the interpreter again", async function () {
+      const widget = await mount("python", "while True:\n    pass");
+      await waitForLabel(widget, "Run (0)");
+      run(widget);
+      const stop = await until(() => part<HTMLElement>(widget, ".stop-button"), "stop button", 60000);
+      stop.click();
+      await until(() => part(widget, ".run-note"), "stopped note");
+      widget.code = 'print("again")';
+      await widget.updateComplete;
+      run(widget);
+      await waitForOutput(widget, "again", 60000);
+    });
+
+    it("fails a Python test that runs too long and keeps testing", async function () {
+      this.timeout(120000);
+      const tests = [{ code: "while True:\n    pass" }, { code: "assert True" }];
+      const widget = await mountExercise("python", { code: "x = 1" }, `tests='${attribute(tests)}'`);
+      await runTests(widget, 100000);
+      assert.deepEqual(testStates(widget), ["failed", "passed"]);
+      assert.include(part(widget, ".test-list")!.textContent!, "The test took too long.");
+    });
   });
 
   describe("authoring", function () {

@@ -23,7 +23,8 @@ Runnable code cells for programming lessons: readers edit a program, press Run a
 - In SQL, create and fill the tables in locked lines and leave the query open.
 - A cell without tests runs code but does not check it. To check it, add tests (see Exercises).
 - Output, run counts and timings are not saved: readers see output after pressing Run, or on load with `autorun`.
-- A run stops after 10 seconds in SQL, Lua, Prolog and Scheme, and after 2 minutes in C, C++, C#, Go, PHP, Rust, Bash and Haskell. JavaScript, TypeScript, Python, Java and WebAssembly have no limit: an endless loop keeps the cell busy (in Python, every Python cell) until the page is reloaded.
+- While a program runs, Stop next to Run ends it. A run also stops after 10 seconds in SQL, Lua, Prolog and Scheme, and after 2 minutes in Python, C, C++, C#, Go, PHP, Rust, Bash and Haskell. JavaScript, TypeScript, Java and WebAssembly have no limit: an endless loop runs until readers press Stop.
+- Python cells share one interpreter, and so the names they define. Stopping a Python run, or one that reaches the limit, restarts that interpreter: the names that Python cells defined are gone, and the output says so. A Python test stops after 10 seconds and fails.
 
 ## Standard input
 
@@ -49,7 +50,7 @@ An exercise is a cell with a `tests` attribute, a JSON array ([schema](schemas/t
 - Alone, an exercise has a Check button: it submits at once and shows the score as soon as the tests ran on the current program, running them first if needed (meanwhile the result reads "Grading"); Try again keeps the program. With a Task Results widget, the widget grades it with the other tasks: an exercise counts as answered when its tests ran on the current program or its program differs from the one the page started with. If the tests did not run on the current program yet, they run in the background after submitting, and the exercise sends its score to Task Results when they are done. Try again, Reset (which restores the program the page started with) and removing the cell cancel that run. The `score` (0 to 1) and `complete` signals work as for tasks.
 - While tests run, Stop ends them. Stopped tests count as not run: the exercise is not graded until they run again.
 - Authors edit the tests, the model solution and the frame in the Exercise panel below the cell, and can run the tests on the model solution. When an author opens the document, `tests` and `solution` are obfuscated, as `@webwriter/tasks` does with solutions; plain JSON and plain text are accepted. Obfuscation keeps answers from a quick look, not from a determined reader.
-- Each output test runs the program once per distinct input, and each code test once per distinct test code and input; C, C++, Go, Rust, C#, PHP, Bash and Haskell compile or load once for all inputs. JavaScript and TypeScript run each test in a new worker and stop it after 10 seconds; Python runs tests in new globals, not in those the Python cells share.
+- Each output test runs the program once per distinct input, and each code test once per distinct test code and input; C, C++, Go, Rust, C#, PHP, Bash and Haskell compile or load once for all inputs. JavaScript and TypeScript run each test in a new worker and stop it after 10 seconds; Python runs tests in new globals, not in those the Python cells share, and stops each after 10 seconds.
 
 ## Runtimes
 

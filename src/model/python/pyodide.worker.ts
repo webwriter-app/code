@@ -84,6 +84,8 @@ self.onmessage = async ({ data: { code, assets, stdin = "", isolated, call } }: 
         setStdin(stdin);
 
         await pyodide.loadPackagesFromImports(code);
+        // The run's time limit starts now, after loading the runtime and the packages.
+        self.postMessage({ started: true });
         if (isolated) scope = pyodide.toPy({ __name__: "__main__" });
         await pyodide.runPythonAsync(code, scope ? { globals: scope } : undefined);
         if (call) {
