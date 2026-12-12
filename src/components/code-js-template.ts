@@ -8,6 +8,7 @@ import ErrorIcon from "@tabler/icons/filled/alert-circle.svg";
 import WarningIcon from "@tabler/icons/filled/alert-triangle.svg";
 import { createCodeWorker } from "../model/code-worker";
 import { valueText } from "../model/output-text";
+import { appendTestCode } from "../model/exercise";
 import { Code, type CallResult, type Diagnostic, type LogResult, type RunCapture, type RunInput } from "./code-template";
 import type {
     ExecuteCodeMessage,
@@ -66,7 +67,12 @@ export abstract class CodeJsTemplate extends Code {
                     this.workerAlive = true;
                     const listeners = new AbortController();
                     return new Promise<void>((resolve, reject) => {
-                        const abort = () => reject(signal.reason);
+                        // Stop ends the program: its worker goes, with what it logged so far kept.
+                        const abort = () => {
+                            this.flushLogs();
+                            this.stopWorker();
+                            reject(signal.reason);
+                        };
                         const fail = (event: Event) => {
                             event.preventDefault();
                             this.flushLogs();
@@ -100,6 +106,7 @@ export abstract class CodeJsTemplate extends Code {
                 });
             },
             languageExtension,
+            appendTest: appendTestCode,
         });
         this.transpile = transpile;
     }

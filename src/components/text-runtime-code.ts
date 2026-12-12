@@ -1,5 +1,5 @@
 import type { LanguageSupport } from "@codemirror/language";
-import { Code, type RunCapture, type RunInput, type TextResult } from "./code-template";
+import { Code, type LanguageModule, type RunCapture, type RunInput, type TextResult } from "./code-template";
 import { runInWorker } from "../model/run-worker";
 import type { RuntimeAsset } from "../model/runtime-assets";
 
@@ -18,8 +18,10 @@ export abstract class TextRuntimeCode extends Code {
         worker: RuntimeAsset,
         assets: readonly RuntimeAsset[],
         language?: string,
+        options: Pick<LanguageModule, "appendTest"> = {},
     ) {
         super({
+            ...options,
             name,
             languageExtension,
             execute: async (code, context, signal) => {
@@ -58,7 +60,10 @@ export abstract class TextRuntimeCode extends Code {
             );
             // A worker that does not know `inputs` ran once without input.
             const outputs = Array.isArray(output) ? output : inputs.map(() => output);
-            return outputs.map((item) => ({ output: textResult(item).text }));
+            return outputs.map((item) => {
+                const { text, failed } = textResult(item);
+                return failed ? { output: text, failed } : { output: text };
+            });
         });
     }
 }

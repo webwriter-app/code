@@ -42,16 +42,21 @@ async function runTests(widget: CodeWidget, timeout = 60000) {
 
 /** A Task Results widget as @webwriter/tasks registers it, for the protocol between the two packages. */
 function fakeResults() {
+  const updates: [Element, number | undefined][] = [];
   const results = Object.assign(document.createElement("div"), {
     hideTaskTitle: false,
     hidePoints: false,
     requestUpdate() {},
+    updateTaskScore(task: Element, share: number | undefined) {
+      updates.push([task, share]);
+    },
   });
   document.body.append(results);
   const registry = (window as any).__wwQuizTaskRegistry__;
   registry.results.add(results);
   return {
     element: results,
+    updates,
     tasks: () => [...registry.tasks].filter((task: Element) => task.isConnected),
     remove() {
       registry.results.delete(results);
@@ -74,8 +79,17 @@ describe("code exercises", function () {
         { call: "f", args: "1", returns: 1 },
         { call: "g" },
         "text",
+        { code: "assert f() == 1", name: "f" },
+        { code: "print(f())", stdin: "2\n", expected: "2", hidden: true },
+        { code: "x", expected: 1 },
+        { code: 1 },
       ]);
-      assert.deepEqual(tests, [{ stdin: "1\n", expected: "1" }, { call: "add", args: [1, 2], returns: 3, hidden: true }]);
+      assert.deepEqual(tests, [
+        { stdin: "1\n", expected: "1" },
+        { call: "add", args: [1, 2], returns: 3, hidden: true },
+        { code: "assert f() == 1", name: "f" },
+        { code: "print(f())", stdin: "2\n", expected: "2", hidden: true },
+      ]);
       assert.deepEqual(parseTests({ expected: "1" }), []);
     });
 
@@ -209,7 +223,9 @@ describe("code exercises", function () {
     it("grade a standalone exercise with Check and show the model solution", async function () {
       const widget = await pythonExercise("a, b = map(int, input().split())\nprint(a + b)");
       part(widget, ".check")!.click();
-      await until(() => part(widget, ".result"), "result", 60000);
+      await widget.updateComplete;
+      assert.equal(part(widget, ".result")?.dataset.state, "grading", "Check submits at once and grades in the background");
+      await until(() => part(widget, ".result")?.dataset.state !== "grading", "result", 60000);
       assert.equal(part(widget, ".result")!.dataset.state, "correct");
       assert.include(part(widget, ".result")!.textContent!, "2 of 2");
       assert.equal(widget.signals.score.get(), 1);
@@ -226,13 +242,13 @@ describe("code exercises", function () {
     it("score pass-fail and partial grading", async function () {
       const partial = await pythonExercise("print(5)");
       part(partial, ".check")!.click();
-      await until(() => part(partial, ".result"), "result", 60000);
+      await until(() => part(partial, ".result")?.dataset.state !== "grading" && part(partial, ".result"), "result", 60000);
       assert.equal(part(partial, ".result")!.dataset.state, "partial");
       assert.closeTo(partial.signals.score.get(), 1 / 3, 1e-9);
       partial.remove();
       const passFail = await pythonExercise("print(5)", 'grading-method="pass-fail"');
       part(passFail, ".check")!.click();
-      await until(() => part(passFail, ".result"), "result", 60000);
+      await until(() => part(passFail, ".result")?.dataset.state !== "grading" && part(passFail, ".result"), "result", 60000);
       assert.equal(part(passFail, ".result")!.dataset.state, "incorrect");
       assert.equal(passFail.signals.score.get(), 0);
     });
@@ -260,6 +276,53 @@ describe("code exercises", function () {
         await widget.updateComplete;
         assert.include(widget.code, "print(a + b)", "reset restores the program as the page provided it");
         assert.isFalse(widget.checkValidity());
+      } finally {
+        results.remove();
+      }
+    });
+
+    it("grade in Task Results in the background when the learner changed the program", async function () {
+      const widget = await pythonExercise("print(0)");
+      const results = fakeResults();
+      try {
+        await until(() => results.tasks().includes(widget), "registered task");
+        assert.isFalse(widget.checkValidity(), "the program as the page provided it, without a test run");
+        widget.code = "a, b = map(int, input().split())\nprint(a + b)";
+        await widget.updateComplete;
+        assert.isTrue(widget.checkValidity(), "a changed program counts as answered");
+        widget.showScore(undefined);
+        const share = widget.checkAnswer(true);
+        assert.isNaN(share, "no score until the tests ran");
+        widget.showScore(undefined, true);
+        await widget.updateComplete;
+        assert.equal(part(widget, ".result")!.dataset.state, "grading");
+        await until(() => results.updates.length, "reported score", 60000);
+        assert.deepEqual(results.updates, [[widget, 1]]);
+        assert.equal(widget.signals.score.get(), 1);
+        assert.isTrue(widget.signals.complete.get());
+        await until(() => part(widget, ".result")?.dataset.state === "correct", "result");
+        await until(() => part(widget, ".solution"), "model solution after detailed feedback");
+      } finally {
+        results.remove();
+      }
+    });
+
+    it("cancel background grading on reset", async function () {
+      const widget = await mountExercise("javascript", { code: "while (true) {}" }, `tests='${attribute([{ expected: "1" }])}'`);
+      const results = fakeResults();
+      try {
+        await until(() => results.tasks().includes(widget), "registered task");
+        widget.code = "while (true) {} // changed";
+        await widget.updateComplete;
+        widget.showScore(undefined);
+        assert.isNaN(widget.checkAnswer(false));
+        widget.showScore(undefined, true);
+        await until(() => part(widget, ".stop-tests"), "running tests");
+        widget.reset();
+        widget.resetFeedback();
+        await until(() => !part(widget, ".stop-tests") && !part(widget, ".result"), "cancelled grading");
+        assert.deepEqual(results.updates, [], "no score for a cancelled run");
+        assert.isFalse(widget.signals.complete.get());
       } finally {
         results.remove();
       }
@@ -350,6 +413,92 @@ describe("code exercises", function () {
       await runTests(widget, 110000);
       assert.deepEqual(testStates(widget), ["failed"]);
       assert.match(part(widget, ".test-list")!.textContent!, /undeclared identifier/);
+    });
+  });
+
+  describe("code tests", function () {
+    const cases: Record<string, { code: string; tests: object[]; states: string[] }> = {
+      python: {
+        code: "def add(a, b):\n    return a + b",
+        tests: [
+          { code: "assert add(2, 3) == 5" },
+          { code: "assert add(2, 2) == 5, 'two and two'" },
+          { code: "print(add(1, 1))", expected: "2" },
+          { code: "print(input() * 2)", stdin: "ab\n", expected: "abab" },
+        ],
+        states: ["passed", "failed", "passed", "passed"],
+      },
+      javascript: {
+        code: "function add(a, b) { return a + b; }",
+        tests: [
+          { code: "if (add(2, 3) !== 5) throw new Error('add');" },
+          { code: "console.log(add(1, 2));", expected: "3" },
+          { code: "throw new Error('nope');" },
+        ],
+        states: ["passed", "passed", "failed"],
+      },
+      typescript: {
+        code: "function add(a: number, b: number): number { return a + b; }",
+        tests: [{ code: "if (add(2, 3) !== 5) throw new Error('add');" }, { code: "const sum: number = add(1, 2);\nif (sum !== 4) throw new Error('sum');" }],
+        states: ["passed", "failed"],
+      },
+      lua: { code: "function sq(x) return x * x end", tests: [{ code: "assert(sq(3) == 9)" }, { code: "assert(sq(3) == 10)" }], states: ["passed", "failed"] },
+      scheme: { code: "(define (sq x) (* x x))", tests: [{ code: "(display (sq 4))", expected: "16" }], states: ["passed"] },
+      shell: {
+        code: "sq() { echo $(($1 * $1)); }",
+        tests: [{ code: '[ "$(sq 5)" = 25 ]' }, { code: '[ "$(sq 5)" = 26 ]' }],
+        states: ["passed", "failed"],
+      },
+      php: { code: "<?php function sq($x) { return $x * $x; } ?>", tests: [{ code: "echo sq(6);", expected: "36" }], states: ["passed"] },
+      c: { code: "int main(void) { return 0; }", tests: [{ code: "x" }], states: ["failed"] },
+    };
+    for (const [language, { code, tests, states }] of Object.entries(cases)) {
+      it(`${language} runs the program with each test's code`, async function () {
+        this.timeout(120000);
+        const widget = await mountExercise(language, { code }, `tests='${attribute(tests)}'`);
+        assert.equal(widget.codeTestsSupported, language !== "c");
+        await runTests(widget, 110000);
+        assert.deepEqual(testStates(widget), states);
+        const list = part(widget, ".test-list")!.textContent!;
+        assert.include(list, "Test code");
+        if (language === "python") assert.include(list, "two and two");
+        if (language === "c") assert.include(list, "C has no code tests.");
+      });
+    }
+
+    it("adds a code test in the Exercise panel", async function () {
+      const widget = await mountExercise("python", { code: "x = 1" }, `tests='${attribute([{ code: "assert x == 1" }])}'`);
+      widget.setAttribute("contenteditable", "");
+      await until(() => part(widget, ".add-code-test"), "exercise editor");
+      const code = part<HTMLTextAreaElement>(widget, ".test-code")!;
+      assert.equal(code.value, "assert x == 1");
+      code.value = "assert x == 2";
+      code.dispatchEvent(new Event("change"));
+      await until(() => (widget.tests[0] as { code: string }).code === "assert x == 2", "edited code test");
+      const expected = part<HTMLTextAreaElement>(widget, ".expected-field")!;
+      expected.value = "1";
+      expected.dispatchEvent(new Event("change"));
+      await until(() => (widget.tests[0] as { expected?: string }).expected === "1", "expected output");
+      expected.value = "";
+      expected.dispatchEvent(new Event("change"));
+      await until(() => !("expected" in widget.tests[0]), "expected output removed");
+      part(widget, ".add-code-test")!.click();
+      await until(() => widget.tests.length === 2, "added code test");
+      assert.deepEqual(widget.tests[1], { code: "" });
+    });
+  });
+
+  describe("stopping and time limits", function () {
+    it("stops a test run, which counts as not run", async function () {
+      const widget = await mountExercise("javascript", { code: "while (true) {}" }, `tests='${attribute([{ expected: "1" }])}'`);
+      part(widget, ".test-button")!.click();
+      const stop = await until(() => part<HTMLElement>(widget, ".stop-tests"), "stop button");
+      assert.isNotNull(part(widget, ".stop-button"), "Stop next to Run as well");
+      stop.click();
+      await until(() => /stopped/.test(status(widget)), "stopped status");
+      assert.deepEqual(testStates(widget), ["pending"]);
+      assert.isFalse(widget.running);
+      assert.isFalse(widget.checkValidity());
     });
   });
 

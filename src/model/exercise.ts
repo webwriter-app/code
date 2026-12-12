@@ -24,7 +24,23 @@ export type FunctionTest = {
     name?: string;
 };
 
-export type CodeTest = OutputTest | FunctionTest;
+/**
+ * A code test: runs the program followed by a line break and `code`, as one program, with `stdin` as standard
+ * input (Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP). With `expected`, it passes when what the run
+ * printed matches; without, when the run ends without an error, such as a failed `assert`.
+ */
+export type ScriptTest = {
+    /** The test code, appended to the program. */
+    code: string;
+    /** Standard input of the run. Default: empty. */
+    stdin?: string;
+    /** The output the program and the test code have to print; without it, only errors count. */
+    expected?: string;
+    hidden?: boolean;
+    name?: string;
+};
+
+export type CodeTest = OutputTest | FunctionTest | ScriptTest;
 
 /** How printed output is compared with the expected output. */
 export type CompareMode = "exact" | "trim" | "numeric";
@@ -35,10 +51,30 @@ export type GradingMethod = "partial" | "pass-fail" | "self-assess" | "ungraded"
 /** What one test gave. `actual` is the printed output or the return value as JSON text. */
 export type TestOutcome = { passed: boolean; actual?: string; error?: string };
 
+/** What one test run printed; `failed` when it ended with an error that the output shows, such as an exception. */
+export type RunOutput = { output: string; error?: string; failed?: boolean };
+
+/** The outcome of an output or code test from what its run printed. */
+export function outputOutcome(
+    test: OutputTest | ScriptTest,
+    run: RunOutput,
+    mode: CompareMode,
+    tolerance = 1e-6,
+): TestOutcome {
+    if (run.error) return { passed: false, actual: run.output, error: run.error };
+    if (test.expected === undefined) return { passed: !run.failed, actual: run.output };
+    return { passed: compareOutput(run.output, test.expected, mode, tolerance), actual: run.output };
+}
+
 /** A function name that a test may call. */
 export const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 
 export const isFunctionTest = (test: CodeTest): test is FunctionTest => "call" in test;
+
+export const isScriptTest = (test: CodeTest): test is ScriptTest => "code" in test && !("call" in test);
+
+/** The program of a code test: the program, a line break and the test code. */
+export const appendTestCode = (program: string, code: string) => program + "\n" + code;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === "object" && value !== null && !Array.isArray(value);
@@ -68,6 +104,15 @@ export function parseTests(value: unknown): CodeTest[] {
             if (!IDENTIFIER.test(entry.call) || !Array.isArray(args) || !isJsonValue(args)) continue;
             if (!("returns" in entry) || !isJsonValue(entry.returns)) continue;
             tests.push({ call: entry.call, args, returns: entry.returns, ...common });
+        } else if (typeof entry.code === "string") {
+            if (entry.stdin !== undefined && typeof entry.stdin !== "string") continue;
+            if (entry.expected !== undefined && typeof entry.expected !== "string") continue;
+            tests.push({
+                code: entry.code,
+                ...(entry.stdin ? { stdin: entry.stdin } : {}),
+                ...(typeof entry.expected === "string" ? { expected: entry.expected } : {}),
+                ...common,
+            });
         } else if (typeof entry.expected === "string") {
             if (entry.stdin !== undefined && typeof entry.stdin !== "string") continue;
             if (entry.goal !== undefined && typeof entry.goal !== "string") continue;

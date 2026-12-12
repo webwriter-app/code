@@ -204,6 +204,12 @@ export const exerciseStyle = css`
         color: var(--sl-color-danger-700);
     }
 
+    .result[data-state="grading"],
+    .result[data-state="ungraded"] {
+        font-weight: normal;
+        color: var(--sl-color-neutral-700);
+    }
+
     .result .points {
         font-weight: normal;
         color: var(--sl-color-neutral-700);

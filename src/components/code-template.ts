@@ -43,6 +43,7 @@ import CircleXIcon from "@tabler/icons/filled/circle-x.svg";
 import CircleHalfIcon from "@tabler/icons/outline/circle-half-2.svg";
 import ListCheckIcon from "@tabler/icons/outline/list-check.svg";
 import TestIcon from "@tabler/icons/outline/checklist.svg";
+import StopIcon from "@tabler/icons/filled/player-stop.svg";
 
 import { str, type MsgFn } from "@lit/localize";
 import { localizer } from "@webwriter/lit/localize";
@@ -57,17 +58,19 @@ import { resultText } from "../model/output-text";
 import { fileNameOf, languageOf, readSource } from "../model/source-files";
 import {
     callText,
-    compareOutput,
     compareValues,
     firstDifferentLine,
     gradeOutcomes,
     isFunctionTest,
+    isScriptTest,
+    outputOutcome,
     parseTests,
     type CodeTest,
     type CompareMode,
     type FunctionTest,
     type GradingMethod,
-    type OutputTest,
+    type RunOutput,
+    type ScriptTest,
     type TestOutcome,
 } from "../model/exercise";
 import { onQuizMembersChanged, resultsOf, setQuizTaskConnected, taskGroupOf } from "../model/quiz-registry";
@@ -104,13 +107,18 @@ export type LanguageModule = {
     input?: boolean;
     /** Whether the cell can have tests. Default: true. */
     tests?: boolean;
+    /**
+     * Code tests: the program that runs the program, then a test's code (usually `appendTestCode`). Languages
+     * without it have no code tests.
+     */
+    appendTest?: (program: string, code: string) => string;
 };
 
 /** The input of one test run. */
 export type RunInput = { stdin: string; goal?: string };
 
-/** What one test run printed, or why it did not run. */
-export type RunCapture = { output: string; error?: string };
+/** What one test run printed, or why it did not run; `failed` when it ended with an error that the output shows. */
+export type RunCapture = RunOutput;
 
 /** What a function test call gave. */
 export type CallResult = { value?: unknown; output: string; error?: string };
@@ -144,12 +152,20 @@ class CaptureContext implements RunContext {
         if (this.diagnostics.length) {
             return { output: "", error: this.diagnostics.map((diagnostic) => diagnostic.message).join("\n") };
         }
-        return { output: this.results.map(resultText).filter((text) => text !== undefined).join("\n") };
+        const output = this.results.map(resultText).filter((text) => text !== undefined).join("\n");
+        const failed = this.results.some((result) => (result as LogResult).label === "error" || (result as TextResult).failed);
+        return failed ? { output, failed } : { output };
     }
 }
 
-/** The state of the last test run. `key` tells whether it still belongs to the program and the tests. */
-type TestRun = { key: string; outcomes: (TestOutcome | undefined)[]; running: boolean; solution?: boolean };
+/**
+ * The state of the last test run. `key` tells whether it still belongs to the program and the tests; `stopped`
+ * marks a run that was stopped before it ended, which counts as not run.
+ */
+type TestRun = { key: string; outcomes: (TestOutcome | undefined)[]; running: boolean; solution?: boolean; stopped?: boolean };
+
+/** The message of an error or a rejection reason. */
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** A model solution: obfuscated JSON text, plain JSON text, or the program itself. */
 function revealSolution(text: string | null) {
@@ -392,8 +408,10 @@ export abstract class Code extends Settings(LitElementWw, {
      * The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{"stdin": "2 3\n",
      * "expected": "5"}` runs the program with that standard input and compares what it prints; a function test
      * `{"call": "add", "args": [2, 3], "returns": 5}` (JavaScript, TypeScript and Python) calls a function of the
-     * program. `"hidden": true` keeps a test's details from learners, and `"name"` labels it. The widget obfuscates
-     * the value when an author opens the document; plain JSON is accepted.
+     * program; a code test `{"code": "assert add(2, 3) == 5"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and
+     * PHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`
+     * when it prints that. `"hidden": true` keeps a test's details from learners, and `"name"` labels it. The widget
+     * obfuscates the value when an author opens the document; plain JSON is accepted.
      */
     @property({ attribute: "tests", converter: { fromAttribute: (text: string | null) => parseTests(reveal(text)) } })
     accessor tests: CodeTest[] = [];
@@ -415,6 +433,14 @@ export abstract class Code extends Settings(LitElementWw, {
 
     @state()
     private accessor running = false;
+
+    /** The last Run or test run was stopped (Stop or a time limit of the runtime). */
+    @state()
+    private accessor stopped = false;
+
+    /** Submitted: the tests run in the background and the score follows. */
+    @state()
+    private accessor grading = false;
 
     @state()
     private accessor runtimeDownload: RuntimeDownload | undefined;
@@ -467,6 +493,11 @@ export abstract class Code extends Settings(LitElementWw, {
     /** Whether tests can call a function of the program. */
     get functionsSupported() {
         return typeof this.callFunction === "function";
+    }
+
+    /** Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP. */
+    get codeTestsSupported() {
+        return typeof this.languageModule.appendTest === "function";
     }
 
     /**
@@ -555,6 +586,14 @@ export abstract class Code extends Settings(LitElementWw, {
     private childObserver = new MutationObserver(() => this.requestUpdate());
     private readonly languageModule: LanguageModule;
     private connection = new AbortController();
+    /** Stops the current Run or test run. */
+    private runControl?: AbortController;
+    /** The current Run or test run, until it ends. */
+    private activeRun?: Promise<void>;
+    /** The current test run: the program it checks, and whether it checks the model solution. */
+    private pendingTests?: { key: string; solution: boolean; done: Promise<void> };
+    /** Whether learners see the model solution once background grading ends. */
+    private gradeDetailed = false;
     private hasAutoRun = false;
     private runProgram?: string;
     private editableMode = false;
@@ -585,6 +624,7 @@ export abstract class Code extends Settings(LitElementWw, {
         this.registered = false;
         setQuizTaskConnected(this, false);
         this.connection.abort();
+        this.grading = false;
         this.codeMirror?.destroy();
         this.codeMirror = undefined;
         this.running = false;
@@ -735,12 +775,32 @@ export abstract class Code extends Settings(LitElementWw, {
         this.executionCount = 0;
     }
 
-    protected async runCode() {
-        if (!this.isConnected || this.disableExecution || this.running) return;
+    /** A signal for a new run: it aborts when the cell leaves the document and on Stop. */
+    private beginRun() {
+        const control = (this.runControl = new AbortController());
+        return { control, connection: this.connection.signal, signal: AbortSignal.any([this.connection.signal, control.signal]) };
+    }
 
-        const { signal } = this.connection;
+    /**
+     * Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python
+     * cells share). A stopped test run counts as not run.
+     */
+    stop() {
+        if (this.running) this.runControl?.abort(new DOMException("Stopped", "AbortError"));
+    }
+
+    protected runCode() {
+        if (!this.isConnected || this.disableExecution || this.running) return Promise.resolve();
+        const done = this.runProgramOnce();
+        this.activeRun = done;
+        return done;
+    }
+
+    private async runProgramOnce() {
+        const { control, connection, signal } = this.beginRun();
         const code = (this.runProgram = this.code);
         this.running = true;
+        this.stopped = false;
         this.results = [];
         this.diagnostics = [];
         this.runtimeError = "";
@@ -750,12 +810,11 @@ export abstract class Code extends Settings(LitElementWw, {
         try {
             await this.languageModule.execute(code, this, signal);
         } catch (error) {
-            if (!signal.aborted) {
-                this.runtimeError = error instanceof Error ? error.message : String(error);
-            }
+            if (!signal.aborted) this.runtimeError = errorText(error);
         } finally {
-            if (!signal.aborted) {
+            if (!connection.aborted) {
                 this.executionTime = performance.now() - start;
+                this.stopped = control.signal.aborted;
                 this.running = false;
             }
         }
@@ -776,7 +835,12 @@ export abstract class Code extends Settings(LitElementWw, {
     /** Whether the last test run belongs to the current program and tests. */
     private get hasCurrentTestRun() {
         const run = this.testRun;
-        return Boolean(run && !run.running && !run.solution && run.key === this.testKey(this.code));
+        return Boolean(run && !run.running && !run.solution && !run.stopped && run.key === this.testKey(this.code));
+    }
+
+    /** Whether learners changed the program from the one the page started with. */
+    private get programChanged() {
+        return Boolean(this.starter && this.code !== this.starter.code);
     }
 
     /** Runs the program once per input and collects what each run printed. Compiled languages override it to compile once. */
@@ -790,22 +854,37 @@ export abstract class Code extends Settings(LitElementWw, {
             } catch (error) {
                 signal.throwIfAborted();
                 const { output } = context.capture();
-                captures.push({ output, error: error instanceof Error ? error.message : String(error) });
+                captures.push({ output, error: errorText(error) });
             }
         }
         return captures;
     }
 
-    /** Runs the tests on the program, or with `solution` on the model solution (authors). */
+    /**
+     * Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in
+     * workers, so the page stays responsive; `stop()` ends the run.
+     */
     async runTests(solution = false) {
         if (!this.isConnected || this.disableExecution || this.running || !this.tests.length) return;
-        const code = solution ? this.solution : this.code;
+        const done = this.testProgram(solution);
+        const pending = (this.pendingTests = { key: this.testKey(this.code), solution, done });
+        this.activeRun = done;
+        try {
+            await done;
+        } finally {
+            if (this.pendingTests === pending) this.pendingTests = undefined;
+        }
+    }
+
+    private async testProgram(solution: boolean) {
+        const program = solution ? this.solution : this.code;
         const tests = this.tests;
         const key = this.testKey(this.code);
-        const { signal } = this.connection;
+        const { control, connection, signal } = this.beginRun();
         const outcomes: (TestOutcome | undefined)[] = tests.map(() => undefined);
         this.testRun = { key, outcomes, running: true, solution };
         this.running = true;
+        this.stopped = false;
         this.requiredWarning = false;
         const mode = this.compare as CompareMode;
         const tolerance = this.tolerance;
@@ -813,46 +892,61 @@ export abstract class Code extends Settings(LitElementWw, {
             if (!signal.aborted) this.testRun = { key, outcomes: [...outcomes], running: true, solution };
         };
         try {
-            // Runs with the same input print the same: each input runs once.
-            const inputs = new Map<string, RunInput>();
-            const inputKey = (test: OutputTest) => {
-                const input = { stdin: this.inputSupported ? (test.stdin ?? "") : "", goal: test.goal };
-                const key = JSON.stringify([input.stdin, input.goal]);
-                inputs.set(key, input);
-                return key;
-            };
-            const keys = tests.map((test) => (isFunctionTest(test) ? undefined : inputKey(test)));
-            if (inputs.size) {
+            // Output and code tests: one run per program (the program, or the program and a test's code) and
+            // distinct input, since runs with the same program and input print the same.
+            const runs = new Map<string, Map<string, RunInput>>();
+            const places = tests.map((test, index) => {
+                if (isFunctionTest(test)) return undefined;
+                let source = program;
+                if (isScriptTest(test)) {
+                    const append = this.languageModule.appendTest;
+                    if (!append) {
+                        outcomes[index] = { passed: false, error: this.msg(str`${this.languageModule.name} has no code tests.`) };
+                        return undefined;
+                    }
+                    source = append(program, test.code);
+                }
+                const input: RunInput = { stdin: this.inputSupported ? (test.stdin ?? "") : "" };
+                if (!isScriptTest(test) && test.goal) input.goal = test.goal;
+                const inputKey = JSON.stringify([input.stdin, input.goal]);
+                const inputs = runs.get(source) ?? new Map<string, RunInput>();
+                runs.set(source, inputs.set(inputKey, input));
+                return { source, inputKey };
+            });
+            for (const [source, inputs] of runs) {
                 let captures: RunCapture[];
                 try {
-                    captures = await this.runInputs(code, [...inputs.values()], signal);
+                    captures = await this.runInputs(source, [...inputs.values()], signal);
                 } catch (error) {
                     signal.throwIfAborted();
-                    const message = error instanceof Error ? error.message : String(error);
+                    const message = errorText(error);
                     captures = [...inputs.values()].map(() => ({ output: "", error: message }));
                 }
-                const byKey = new Map([...inputs.keys()].map((key, index) => [key, captures[index]]));
+                const byKey = new Map([...inputs.keys()].map((inputKey, index) => [inputKey, captures[index]]));
                 tests.forEach((test, index) => {
-                    const capture = keys[index] === undefined ? undefined : byKey.get(keys[index]);
-                    if (!capture || isFunctionTest(test)) return;
-                    outcomes[index] = capture.error
-                        ? { passed: false, actual: capture.output, error: capture.error }
-                        : { passed: compareOutput(capture.output, test.expected, mode, tolerance), actual: capture.output };
+                    const place = places[index];
+                    const capture = place?.source === source ? byKey.get(place.inputKey) : undefined;
+                    if (capture && !isFunctionTest(test)) outcomes[index] = outputOutcome(test, capture, mode, tolerance);
                 });
                 update();
             }
             for (const [index, test] of tests.entries()) {
                 if (!isFunctionTest(test)) continue;
-                outcomes[index] = await this.runFunctionTest(code, test, mode, tolerance, signal);
+                outcomes[index] = await this.runFunctionTest(program, test, mode, tolerance, signal);
                 update();
             }
         } catch (error) {
-            if (signal.aborted) return;
-            const message = error instanceof Error ? error.message : String(error);
-            outcomes.forEach((outcome, index) => (outcomes[index] = outcome ?? { passed: false, error: message }));
-        } finally {
             if (!signal.aborted) {
-                this.testRun = { key, outcomes, running: false, solution };
+                const message = errorText(error);
+                outcomes.forEach((outcome, index) => (outcomes[index] = outcome ?? { passed: false, error: message }));
+            }
+        } finally {
+            if (!connection.aborted) {
+                const stopped = control.signal.aborted;
+                this.testRun = stopped
+                    ? { key, outcomes: tests.map(() => undefined), running: false, solution, stopped }
+                    : { key, outcomes, running: false, solution };
+                this.stopped = stopped;
                 this.running = false;
             }
         }
@@ -881,12 +975,19 @@ export abstract class Code extends Settings(LitElementWw, {
         }
     }
 
-    /** @internal Task Results: the exercise is answered when its tests ran on the current program. */
+    /**
+     * @internal Task Results: the exercise is answered when its tests ran on the current program, or when learners
+     * changed the program; then submitting runs the tests.
+     */
     checkValidity() {
-        return !this.gradesAutomatically || this.hasCurrentTestRun;
+        return !this.gradesAutomatically || this.hasCurrentTestRun || this.programChanged;
     }
 
-    /** @internal Task Results and Check: the share of the points, 0 to 1. Undefined when ungraded. */
+    /**
+     * @internal Task Results and Check: the share of the points, 0 to 1. Undefined when ungraded. When the tests
+     * did not run on the current program, it starts them in the background and returns NaN (no score yet); the
+     * score follows with `showScore` and the Task Results widget's `updateTaskScore`.
+     */
     get checkAnswer(): ((detailedFeedback: boolean) => number) | undefined {
         const method = this.effectiveGrading;
         if (method === "ungraded") return undefined;
@@ -898,9 +999,61 @@ export abstract class Code extends Settings(LitElementWw, {
         }
         return (detailedFeedback: boolean) => {
             this.revealSolution = detailedFeedback;
-            const outcomes = this.hasCurrentTestRun ? (this.testRun?.outcomes ?? []) : [];
-            return gradeOutcomes(outcomes.map((outcome) => outcome ?? { passed: false }), method) ?? 0;
+            if (!this.hasCurrentTestRun) {
+                void this.gradeInBackground(detailedFeedback);
+                return Number.NaN;
+            }
+            return this.testShare(method);
         };
+    }
+
+    /** The share of the points that the last test run reached. */
+    private testShare(method: GradingMethod) {
+        const outcomes = this.hasCurrentTestRun ? (this.testRun?.outcomes ?? []) : [];
+        return gradeOutcomes(outcomes.map((outcome) => outcome ?? { passed: false }), method) ?? 0;
+    }
+
+    /**
+     * Submitted without a current test run: runs the tests (or waits for the run that checks the current program)
+     * without blocking the page, then shows the score and reports it to the Task Results widget. Try again, Reset,
+     * Stop and leaving the document cancel it.
+     */
+    private async gradeInBackground(detailedFeedback: boolean) {
+        this.gradeDetailed = detailedFeedback;
+        if (this.grading) return;
+        this.grading = true;
+        const key = this.testKey(this.code);
+        try {
+            const pending = this.pendingTests;
+            if (pending && pending.key === key && !pending.solution) {
+                await pending.done;
+            } else {
+                if (this.running) {
+                    this.stop();
+                    await this.activeRun;
+                }
+                if (!this.grading) return;
+                await this.runTests();
+            }
+        } finally {
+            if (this.grading) {
+                this.grading = false;
+                const method = this.effectiveGrading;
+                if (this.submitted && this.hasCurrentTestRun && this.testRun?.key === key && (method === "partial" || method === "pass-fail")) {
+                    const share = this.testShare(method);
+                    this.revealSolution = this.gradeDetailed;
+                    this.showScore(share * this.maximumPoints, true);
+                    resultsOf(this)?.updateTaskScore?.(this, share);
+                }
+            }
+        }
+    }
+
+    /** Cancels background grading and its test run. */
+    private cancelGrading() {
+        if (!this.grading) return;
+        this.grading = false;
+        this.stop();
     }
 
     /** @internal */
@@ -915,6 +1068,7 @@ export abstract class Code extends Settings(LitElementWw, {
 
     /** @internal Shows the result of submitting; the program stays locked until reset. */
     showScore(score: number | undefined, submitted = score !== undefined) {
+        if (!submitted) this.cancelGrading();
         this.taskScore = score;
         this.submitted = submitted;
         if (!submitted) this.revealSolution = false;
@@ -932,6 +1086,7 @@ export abstract class Code extends Settings(LitElementWw, {
     /** @internal Task Results: starts over with the program as the page provided it. */
     reset() {
         if (this.#permissions.editing) return;
+        this.cancelGrading();
         const starter = this.starter;
         if (starter) {
             this.code = starter.code;
@@ -962,13 +1117,12 @@ export abstract class Code extends Settings(LitElementWw, {
         return count ? this.checkedRubric.size / count : undefined;
     }
 
-    /** Check of an exercise without Task Results: runs the tests when needed, then shows the result. */
-    private async check() {
-        if (this.#permissions.editing || this.submitted || this.running) return;
-        if (this.gradesAutomatically && !this.hasCurrentTestRun) {
-            await this.runTests();
-            if (!this.hasCurrentTestRun) return;
-        }
+    /**
+     * Check of an exercise without Task Results: submits it and shows the result, which follows once the tests ran
+     * when they did not run on the current program.
+     */
+    private check() {
+        if (this.#permissions.editing || this.submitted || this.grading) return;
         this.requiredWarning = false;
         const share = this.checkAnswer?.(true);
         if (share === undefined || !Number.isFinite(share)) this.showScore(undefined, true);
@@ -1145,7 +1299,8 @@ export abstract class Code extends Settings(LitElementWw, {
             : this.running
               ? runningLabel
               : this.msg("Run") + (this.showExecutionCount ? ` (${this.executionCount})` : "");
-        const status = download ? downloadLabel : this.running ? runningLabel : "";
+        const stoppedLabel = this.msg("Stopped");
+        const status = download ? downloadLabel : this.running ? runningLabel : this.stopped ? stoppedLabel : "";
         return html`<div class="controls">
             ${this.renderRunInput()} ${this.InputField()}
             <span class="run-control" ?hidden=${this.disableExecution}>
@@ -1178,6 +1333,13 @@ export abstract class Code extends Settings(LitElementWw, {
                     : ""}
                 <span class="visually-hidden" role="status">${status}</span>
             </span>
+            ${this.running && !this.disableExecution
+                ? html`<sl-button class="stop-button" size="small" @click=${() => this.stop()}>
+                      <sl-icon slot="prefix" src=${StopIcon} aria-hidden="true"></sl-icon>
+                      ${this.msg("Stop")}
+                  </sl-button>`
+                : nothing}
+            ${this.stopped && !this.running ? html`<span class="run-note" aria-hidden="true">${stoppedLabel}</span>` : nothing}
             ${this.showExecutionTime ? html`<div class="executionTime">${this.executionTime.toFixed(1)}ms</div>` : ""}
             <div class="language-label">${this.languageModule.name}</div>
             <sl-button
@@ -1265,14 +1427,34 @@ export abstract class Code extends Settings(LitElementWw, {
             ${failed && outcome.actual !== undefined ? this.TestText(this.msg("Returned"), outcome.actual, 0) : nothing}
             ${failed && outcome.error ? this.TestText(this.msg("Error"), outcome.error) : nothing}`;
         }
-        const mark = failed && outcome.actual !== undefined && !outcome.error ? firstDifferentLine(outcome.actual, test.expected, mode) : -1;
+        const expected = test.expected;
+        const mark =
+            failed && expected !== undefined && outcome.actual !== undefined && !outcome.error
+                ? firstDifferentLine(outcome.actual, expected, mode)
+                : -1;
+        // Without expected output, a code test checks only for errors: its output shows when there is some.
+        const showOutput =
+            failed && outcome.actual !== undefined && (expected === undefined ? Boolean(outcome.actual) : outcome.actual || !outcome.error);
         return html`${this.inputSupported && test.stdin ? this.TestText(this.msg("Input"), test.stdin) : nothing}
-        ${test.goal ? this.TestText(this.msg("Query"), test.goal) : nothing}
-        ${this.TestText(this.msg("Expected output"), test.expected, mark)}
-        ${failed && outcome.actual !== undefined && (outcome.actual || !outcome.error)
-            ? this.TestText(this.msg("Output"), outcome.actual, mark)
-            : nothing}
+        ${!isScriptTest(test) && test.goal ? this.TestText(this.msg("Query"), test.goal) : nothing}
+        ${isScriptTest(test) ? this.TestText(this.msg("Test code"), test.code) : nothing}
+        ${expected !== undefined
+            ? this.TestText(this.msg("Expected output"), expected, mark)
+            : this.TestText(this.msg("Passes when"), this.msg("the program and the test code run without an error"))}
+        ${showOutput ? this.TestText(this.msg("Output"), outcome.actual!, mark) : nothing}
         ${failed && outcome.error ? this.TestText(this.msg("Error"), outcome.error) : nothing}`;
+    }
+
+    /** Authors: the code of a code test, which runs after the program. */
+    private CodeTestField(test: ScriptTest, index: number, update: (index: number, change: Partial<Record<string, unknown>>) => void) {
+        return html`<label class="field">
+            <span>${this.msg("Test code (runs after the program)")}</span>
+            <textarea class="code test-code" rows="3" spellcheck="false" .value=${live(test.code)}
+                @change=${(event: Event) => update(index, { code: (event.currentTarget as HTMLTextAreaElement).value })}></textarea>
+        </label>
+        ${this.codeTestsSupported
+            ? nothing
+            : html`<p class="note">${this.msg(str`${this.languageModule.name} has no code tests.`)}</p>`}`;
     }
 
     /** The tests: Run tests, which tests passed and the details of the first failure. */
@@ -1287,18 +1469,20 @@ export abstract class Code extends Settings(LitElementWw, {
         // Authors see every test; learners see the details of visible tests only.
         const shown = tests.map((test, index) => ({ test, index })).filter(({ test }) => editing || !test.hidden);
         const hidden = editing ? [] : tests.map((test, index) => ({ test, index })).filter(({ test }) => test.hidden);
-        const done = current && !current.running;
+        const done = current && !current.running && !current.stopped;
         const passedShown = shown.filter(({ index }) => outcomes[index]?.passed).length;
         const firstFailure = done ? shown.find(({ index }) => outcomes[index] && !outcomes[index]!.passed)?.index : undefined;
         const hiddenPassed = hidden.filter(({ index }) => outcomes[index]?.passed).length;
         const status = current?.running
             ? this.msg("Running tests…")
-            : done
-              ? (current.solution ? this.msg("Model solution:") + " " : "") +
-                this.msg(str`${passedShown} of ${shown.length} tests passed`)
-              : stale
-                ? this.msg("The program changed. Run the tests again.")
-                : "";
+            : current?.stopped
+              ? this.msg("The tests were stopped. Run them again.")
+              : done
+                ? (current.solution ? this.msg("Model solution:") + " " : "") +
+                  this.msg(str`${passedShown} of ${shown.length} tests passed`)
+                : stale
+                  ? this.msg("The program changed. Run the tests again.")
+                  : "";
         return html`<section class="tests" part="tests" aria-label=${this.msg("Tests")}>
             <div class="tests-head">
                 <sl-button
@@ -1310,6 +1494,12 @@ export abstract class Code extends Settings(LitElementWw, {
                     <sl-icon slot="prefix" src=${TestIcon} aria-hidden="true"></sl-icon>
                     ${this.msg("Run tests")}
                 </sl-button>
+                ${current?.running
+                    ? html`<sl-button class="stop-tests" size="small" @click=${() => this.stop()}>
+                          <sl-icon slot="prefix" src=${StopIcon} aria-hidden="true"></sl-icon>
+                          ${this.msg("Stop")}
+                      </sl-button>`
+                    : nothing}
                 <span class="tests-status" role="status">${status}</span>
             </div>
             <ol class="test-list">
@@ -1353,7 +1543,7 @@ export abstract class Code extends Settings(LitElementWw, {
         const editing = this.#permissions.editing;
         const results = resultsOf(this);
         const warning = !editing && this.requiredWarning
-            ? html`<span class="unanswered" role="status"><sl-icon src=${WarningIcon} aria-hidden="true"></sl-icon>${this.msg("Run the tests first.")}</span>`
+            ? html`<span class="unanswered" role="status"><sl-icon src=${WarningIcon} aria-hidden="true"></sl-icon>${this.msg("Write your program or run the tests first.")}</span>`
             : nothing;
         if (results) return warning === nothing ? nothing : html`<div class="task-actions">${warning}</div>`;
         return html`<div class="task-actions">
@@ -1363,7 +1553,7 @@ export abstract class Code extends Settings(LitElementWw, {
                       variant="primary"
                       size="small"
                       class="check"
-                      ?disabled=${editing || this.running}
+                      ?disabled=${editing || this.grading}
                       @click=${() => void this.check()}
                   >
                       ${this.checkAnswer ? this.msg("Check") : this.msg("Submit")}
@@ -1394,7 +1584,18 @@ export abstract class Code extends Settings(LitElementWw, {
 
     private TaskResult() {
         const score = this.taskScore;
-        if (this.#permissions.editing || !this.submitted || score === undefined) return nothing;
+        if (this.#permissions.editing || !this.submitted) return nothing;
+        if (this.grading) {
+            return html`<div class="result" part="result" data-state="grading" role="status">
+                <span class="runtime-spinner" aria-hidden="true"></span><span>${this.msg("Grading: running the tests…")}</span>
+            </div>`;
+        }
+        if (score === undefined) {
+            if (!this.gradesAutomatically || !this.testRun?.stopped) return nothing;
+            return html`<div class="result" part="result" data-state="ungraded" role="status">
+                <sl-icon src=${WarningIcon} aria-hidden="true"></sl-icon><span>${this.msg("Not graded: the tests were stopped.")}</span>
+            </div>`;
+        }
         const [state, label, icon] =
             this.effectiveGrading === "self-assess"
                 ? ["self-assessment", this.msg("Self-assessment"), ListCheckIcon]
@@ -1443,10 +1644,12 @@ export abstract class Code extends Settings(LitElementWw, {
             const next = tests.map((test, at) => {
                 if (at !== index) return test;
                 const merged: Record<string, unknown> = { ...test, ...change };
-                for (const key of ["name", "hidden", "stdin", "goal"]) {
+                // A code test's expected output is optional: without it, the test checks only for errors.
+                const optional = isScriptTest(test) ? ["name", "hidden", "stdin", "expected"] : ["name", "hidden", "stdin", "goal"];
+                for (const key of optional) {
                     if (merged[key] === undefined || merged[key] === false || merged[key] === "") delete merged[key];
                 }
-                if (!isFunctionTest(test)) merged.expected ??= "";
+                if (!isFunctionTest(test) && !isScriptTest(test)) merged.expected ??= "";
                 return merged as CodeTest;
             });
             this.writeTests(next);
@@ -1508,14 +1711,15 @@ export abstract class Code extends Settings(LitElementWw, {
                                               <input class="code" .value=${live(JSON.stringify(test.returns))}
                                                   @change=${(event: Event) => json(event, (value) => update(index, { returns: value }))} />
                                           </label>`
-                                    : html`${this.inputSupported || test.stdin
+                                    : html`${isScriptTest(test) ? this.CodeTestField(test, index, update) : nothing}
+                                          ${this.inputSupported || test.stdin
                                               ? html`<label class="field">
                                                     <span>${this.msg("Input")}</span>
                                                     <textarea class="code" rows="2" .value=${live(test.stdin ?? "")}
                                                         @change=${(event: Event) => update(index, { stdin: (event.currentTarget as HTMLTextAreaElement).value })}></textarea>
                                                 </label>`
                                               : nothing}
-                                          ${this.localName === "webwriter-code-prolog"
+                                          ${this.localName === "webwriter-code-prolog" && !isScriptTest(test)
                                               ? html`<label class="field">
                                                     <span>${this.msg("Query")}</span>
                                                     <input class="code" .value=${live(test.goal ?? "")} placeholder=${this.goalOf() ?? ""}
@@ -1523,8 +1727,9 @@ export abstract class Code extends Settings(LitElementWw, {
                                                 </label>`
                                               : nothing}
                                           <label class="field">
-                                              <span>${this.msg("Expected output")}</span>
-                                              <textarea class="code" rows="2" .value=${live(test.expected)}
+                                              <span>${isScriptTest(test) ? this.msg("Expected output (optional)") : this.msg("Expected output")}</span>
+                                              <textarea class="code expected-field" rows="2" .value=${live(test.expected ?? "")}
+                                                  placeholder=${ifDefined(isScriptTest(test) ? this.msg("Empty: the test passes when it runs without an error.") : undefined)}
                                                   @change=${(event: Event) => update(index, { expected: (event.currentTarget as HTMLTextAreaElement).value })}></textarea>
                                           </label>`}
                                 <div class="editor-row">
@@ -1553,6 +1758,11 @@ export abstract class Code extends Settings(LitElementWw, {
                         ? html`<sl-button size="small" class="add-function-test"
                               @click=${() => this.writeTests([...tests, { call: "f", args: [], returns: null }])}>
                               ${this.msg("Add function test")}
+                          </sl-button>`
+                        : nothing}
+                    ${this.codeTestsSupported
+                        ? html`<sl-button size="small" class="add-code-test" @click=${() => this.writeTests([...tests, { code: "" }])}>
+                              ${this.msg("Add code test")}
                           </sl-button>`
                         : nothing}
                 </div>

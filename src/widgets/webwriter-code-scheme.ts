@@ -6,6 +6,7 @@ import { scheme } from "@codemirror/legacy-modes/mode/scheme";
 import { customElement } from "lit/decorators.js";
 import { Code } from "../components/code-template";
 import { sourceConversions } from "../model/source-files";
+import { appendTestCode } from "../model/exercise";
 
 /**
  * Runnable Scheme cell (BiwaScheme): the output is what the program displays, followed by the value of its last expression.
@@ -28,6 +29,7 @@ export class WebwriterCodeScheme extends Code {
             // Legacy modes use the same stream API but declare a separate private tabSize.
             languageExtension: new LanguageSupport(StreamLanguage.define(scheme as unknown as StreamParser<unknown>)),
             execute,
+            appendTest: appendTestCode,
         });
     }
 }

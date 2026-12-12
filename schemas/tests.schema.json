@@ -11,6 +11,9 @@
       },
       {
         "$ref": "#/$defs/function"
+      },
+      {
+        "$ref": "#/$defs/code"
       }
     ]
   },
@@ -64,6 +67,35 @@
         },
         "returns": {
           "description": "The return value, as a JSON value. Python tuples compare as lists and None as null; a JavaScript function that returns undefined fails every test."
+        },
+        "hidden": {
+          "$ref": "#/$defs/hidden"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "code": {
+      "type": "object",
+      "description": "Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP only: runs the program followed by a line break and `code`, as one program (Python in fresh globals), with `stdin` as standard input. With `expected`, the test passes when everything the run printed matches it, as the `compare` attribute says; without `expected`, it passes when the run ends without an error (an uncaught exception, a failed assertion, a nonzero exit status or a compile error), whatever it printed.",
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "description": "The test code, such as `assert add(2, 3) == 5` or `print(add(2, 3))`. It sees what the program defined at the top level."
+        },
+        "stdin": {
+          "type": "string",
+          "default": "",
+          "description": "The whole standard input; lines end with \\n."
+        },
+        "expected": {
+          "type": "string",
+          "description": "The output the program and the test code have to print. Leave it out to check only that the run ends without an error."
         },
         "hidden": {
           "$ref": "#/$defs/hidden"

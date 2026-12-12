@@ -6,6 +6,7 @@ import { lua } from "@codemirror/legacy-modes/mode/lua";
 import { customElement } from "lit/decorators.js";
 import { Code } from "../components/code-template";
 import { sourceConversions } from "../model/source-files";
+import { appendTestCode } from "../model/exercise";
 
 /**
  * Runnable Lua 5.4 cell (Wasmoon): `print` output is shown, and a program that prints nothing shows the value it returns, if any.
@@ -28,6 +29,7 @@ export class WebwriterCodeLua extends Code {
             // Legacy modes use the same stream API but declare a separate private tabSize.
             languageExtension: new LanguageSupport(StreamLanguage.define(lua as unknown as StreamParser<unknown>)),
             execute,
+            appendTest: appendTestCode,
         });
     }
 }
