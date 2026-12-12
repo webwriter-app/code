@@ -1,10 +1,13 @@
 import { Bash } from "just-bash/browser";
-import { replyWithResult } from "../run-worker";
+import { perInput, replyWithResult, type InputRequest } from "../run-worker";
 
-replyWithResult(async ({ code }: { code: string }) => {
-    const { stdout, stderr, exitCode } = await new Bash().exec(code);
-    return {
-        text: stdout + stderr + (exitCode ? `\nProcess exited with status ${exitCode}` : ""),
-        failed: exitCode !== 0,
-    };
-});
+replyWithResult(async ({ code, ...input }: { code: string } & InputRequest) =>
+    perInput(input, async (stdin) => {
+        // A new shell for each run, so that one run does not see files or variables of another.
+        const { stdout, stderr, exitCode } = await new Bash().exec(code, stdin ? { stdin } : undefined);
+        return {
+            text: stdout + stderr + (exitCode ? `\nProcess exited with status ${exitCode}` : ""),
+            failed: exitCode !== 0,
+        };
+    }),
+);

@@ -23,6 +23,14 @@ self.onmessage = async (event) => {
         },
     });
 
+    // Output that does not end with a line break is still output.
+    const flush = () => {
+        for (const type of ["stdout", "stderr"] as const) {
+            if (caches[type]) self.postMessage({ type, data: caches[type] });
+            caches[type] = "";
+        }
+    };
+
     const mainMethod = (outputTeaVM.exports as { main?: (args: string[]) => void }).main;
 
     if (!mainMethod) {
@@ -36,11 +44,13 @@ self.onmessage = async (event) => {
 
     try {
         mainMethod([]);
+        flush();
         self.postMessage({
             type: "terminated",
             success: true,
         });
     } catch (e) {
+        flush();
         self.postMessage({
             type: "terminated",
             success: false,

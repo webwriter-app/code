@@ -1,5 +1,5 @@
 import { Clang, LLD, setUpSysroot } from "browsercc";
-import { replyWithResult } from "../run-worker";
+import { perInput, replyWithResult, type InputRequest } from "../run-worker";
 import { executeWasi, wasiText } from "../wasi";
 
 replyWithResult(
@@ -7,11 +7,12 @@ replyWithResult(
         code,
         language,
         assets: [clangWasm, linkerWasm, sysrootTar],
+        ...input
     }: {
         code: string;
         language: string;
         assets: Blob[];
-    }) => {
+    } & InputRequest) => {
         let diagnostic = "";
         const printErr = (line: string) => {
             diagnostic += line + "\n";
@@ -64,8 +65,12 @@ replyWithResult(
         linker.FS.writeFile(object, clang.FS.readFile(object, { encoding: "binary" }));
         setUpSysroot(linker, sysroot);
         if (linker.callMain(linkArgs)) throw new Error(diagnostic || "Linking failed");
-        const binary = linker.FS.readFile("main.wasm", { encoding: "binary" });
-        const result = await executeWasi(await WebAssembly.compile(binary), [name]);
-        return { text: diagnostic + wasiText(result), failed: result.status !== 0 };
+        const binary = await WebAssembly.compile(linker.FS.readFile("main.wasm", { encoding: "binary" }));
+        // Compiler warnings come first in the output of each run.
+        const warnings = diagnostic;
+        return perInput(input, async (stdin) => {
+            const result = await executeWasi(binary, [name], [], stdin);
+            return { text: warnings + wasiText(result), failed: result.status !== 0 };
+        });
     },
 );

@@ -4,12 +4,20 @@ export type ExecuteCodeMessage = {
     type: "execute";
     executionId: string;
     code: string;
+    /** Standard input. With it, `prompt()` and `readline()` return its next line, then null. */
+    stdin?: string;
+    /** After running the code, call this function with the arguments and reply with its result as JSON. */
+    call?: { name: string; args: unknown[] };
 };
 
 type ExecutionStatusMessage = {
     type: "executionStatus";
     executionId: string;
     status: "running" | "terminated";
+    /** The result of `call` as JSON text; absent when it returned undefined. */
+    value?: string;
+    /** Why the code or `call` failed. */
+    error?: string;
 };
 
 // Logging
@@ -132,11 +140,21 @@ function serializeValue(value: any, resolveNested: boolean = false): SerializedV
 
 const oldConsole = console;
 
+/** A function name that a test may call. Keep it the same as `IDENTIFIER` in `exercise.ts`. */
+const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
+
+function provideInput(stdin: string) {
+    const lines = stdin.replace(/\r\n?/g, "\n").split("\n");
+    if (lines.at(-1) === "") lines.pop();
+    const next = () => (lines.length ? lines.shift()! : null);
+    Object.assign(self, { prompt: next, readline: next });
+}
+
 self.onmessage = async (event) => {
     const message = event.data as ToWorkerMessage;
 
     if (message.type === "execute") {
-        const { executionId, code } = message;
+        const { executionId, code, stdin, call } = message;
 
         function sendLog(label: string, ...args: any[]) {
             const serializedArgs = args.map((arg) => serializeValue(arg, true));
@@ -157,11 +175,31 @@ self.onmessage = async (event) => {
                 info: (...args: any[]) => sendLog("debug", ...args),
                 clear: () => self.postMessage({ type: "consoleClear" } as ConsoleClearMessage),
             } as any;
-            await new Function(code).bind({})();
-            self.postMessage({ type: "executionStatus", executionId, status: "terminated" } as ExecutionStatusMessage);
+            if (stdin !== undefined) provideInput(stdin);
+            if (!call) {
+                await new Function(code).bind({})();
+                self.postMessage({ type: "executionStatus", executionId, status: "terminated" } as ExecutionStatusMessage);
+                return;
+            }
+            if (!IDENTIFIER.test(call.name)) throw new Error(`"${call.name}" is not a function name`);
+            // The name was checked above; the code runs in this worker, as it does for Run.
+            const target = await new Function(
+                code + `\n;return typeof ${call.name} === "function" ? ${call.name} : undefined;`,
+            ).bind({})();
+            if (typeof target !== "function") throw new Error(`function '${call.name}' is not defined`);
+            const result = await target(...call.args);
+            // undefined (no return value) stays apart from null.
+            const value = result === undefined ? undefined : JSON.stringify(result);
+            if (result !== undefined && value === undefined) throw new Error("The function did not return a JSON value");
+            self.postMessage({ type: "executionStatus", executionId, status: "terminated", value } as ExecutionStatusMessage);
         } catch (error) {
             sendLog("error", error);
-            self.postMessage({ type: "executionStatus", executionId, status: "terminated" } as ExecutionStatusMessage);
+            self.postMessage({
+                type: "executionStatus",
+                executionId,
+                status: "terminated",
+                error: error instanceof Error ? error.message : String(error),
+            } as ExecutionStatusMessage);
         }
     } else if (message.type === "realizeObject") {
         const { objectId } = message;

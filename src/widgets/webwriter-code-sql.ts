@@ -108,6 +108,7 @@ export class WebwriterCodeSql extends Code {
             name: "SQL",
             languageExtension: sql({ dialect: SQLite }),
             execute,
+            input: false,
         });
         this.signals = { ...this.signals, table: computed(() => this.#table.get()) };
     }

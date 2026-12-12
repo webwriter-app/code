@@ -26,6 +26,8 @@ export class WebwriterCodeJava extends Code {
             name: "Java",
             languageExtension: java(),
             execute,
+            // TeaVM's class library has no System.setIn or Scanner, and System.in cannot be read.
+            input: false,
         });
     }
 }

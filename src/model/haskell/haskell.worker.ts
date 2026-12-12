@@ -1,5 +1,5 @@
 import { createHaskell } from "@live-codes/browser-haskell";
-import { replyWithResult, type WorkerResponse } from "../run-worker";
+import { perInput, replyWithResult, type InputRequest, type WorkerResponse } from "../run-worker";
 
 export type HaskellInput = {
     code: string;
@@ -7,7 +7,7 @@ export type HaskellInput = {
     wasm: Blob;
     packageIndex: Blob;
     packageURLs: Record<string, string>;
-};
+} & InputRequest;
 
 // The generated compiler can reject asynchronously, outside its public promise.
 self.addEventListener("unhandledrejection", (event) => {
@@ -16,7 +16,7 @@ self.addEventListener("unhandledrejection", (event) => {
     self.postMessage({ error } satisfies WorkerResponse<string>);
 });
 
-replyWithResult(async ({ code, compiler, wasm, packageIndex, packageURLs }: HaskellInput) => {
+replyWithResult(async ({ code, compiler, wasm, packageIndex, packageURLs, ...input }: HaskellInput) => {
     const compilerURL = URL.createObjectURL(compiler);
     const wasmURL = compilerURL.slice(0, compilerURL.lastIndexOf("/") + 1) + "mhs-embed.wasm";
     const packagesBase = "https://webwriter.invalid/haskell/";
@@ -40,9 +40,11 @@ replyWithResult(async ({ code, compiler, wasm, packageIndex, packageURLs }: Hask
     try {
         const haskell = await createHaskell({ wasmUrl: compilerURL, packagesUrl: packagesBase });
         try {
-            const { output, error, exitCode } = await haskell.run({ code });
-            if (error || exitCode) throw new Error(output || error || `Haskell exited with status ${exitCode}`);
-            return output;
+            return await perInput(input, async (stdin) => {
+                const { output, error, exitCode } = await haskell.run({ code, ...(stdin ? { stdin } : {}) });
+                if (error || exitCode) throw new Error(output || error || `Haskell exited with status ${exitCode}`);
+                return output;
+            });
         } finally {
             haskell.dispose();
         }

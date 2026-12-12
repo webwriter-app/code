@@ -9,4 +9,6 @@ export const htmlModule: LanguageModule = {
     name: "HTML",
     execute: executeHTML,
     languageExtension: html(),
+    input: false,
+    tests: false,
 };

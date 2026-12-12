@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/code@4/schemas/tests.schema.json",
+  "title": "Code exercise tests",
+  "description": "The value of a code cell's `tests` attribute: the tests that check a program. The widget obfuscates the value when an author opens the document; it accepts plain JSON. Entries that do not match are left out.",
+  "type": "array",
+  "items": {
+    "oneOf": [
+      {
+        "$ref": "#/$defs/output"
+      },
+      {
+        "$ref": "#/$defs/function"
+      }
+    ]
+  },
+  "$defs": {
+    "output": {
+      "type": "object",
+      "description": "Runs the program with `stdin` as standard input and compares what it prints (standard output and error, as the output area shows it) with `expected`, as the `compare` attribute says.",
+      "required": [
+        "expected"
+      ],
+      "properties": {
+        "stdin": {
+          "type": "string",
+          "default": "",
+          "description": "The whole standard input; lines end with \\n. Not read by HTML, SQL, WebAssembly and Java."
+        },
+        "expected": {
+          "type": "string",
+          "description": "The output the program has to print."
+        },
+        "goal": {
+          "type": "string",
+          "description": "Prolog only: the query of this run instead of the cell's `goal`, such as `sum(2, 3, X).`."
+        },
+        "hidden": {
+          "$ref": "#/$defs/hidden"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "function": {
+      "type": "object",
+      "description": "JavaScript, TypeScript and Python only: runs the program in a fresh environment, calls the function `call` with `args` and compares its return value with `returns` (deep equality of JSON values; numbers within `tolerance` when `compare` is `numeric`).",
+      "required": [
+        "call",
+        "returns"
+      ],
+      "properties": {
+        "call": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][A-Za-z0-9_$]*$",
+          "description": "The name of a function that the program defines at the top level."
+        },
+        "args": {
+          "type": "array",
+          "default": [],
+          "description": "The arguments, as JSON values."
+        },
+        "returns": {
+          "description": "The return value, as a JSON value. Python tuples compare as lists and None as null; a JavaScript function that returns undefined fails every test."
+        },
+        "hidden": {
+          "$ref": "#/$defs/hidden"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "additionalProperties": false
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false,
+      "description": "Learners do not see this test's input and expected result, only how many hidden tests passed after submitting. It still counts for the score."
+    },
+    "name": {
+      "type": "string",
+      "description": "A short label that learners see instead of \"Test n\"."
+    }
+  }
+}

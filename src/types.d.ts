@@ -9,6 +9,7 @@ declare module "biwascheme" {
             evaluate(code: string, after: (result: unknown) => void): void;
         };
         Port: {
+            new (isInput: boolean, isOutput: boolean): object;
             CustomOutput: new (write: (text: string) => void) => object;
             NullInput: new () => object;
             current_input: object;
@@ -16,6 +17,7 @@ declare module "biwascheme" {
             current_error: object;
         };
         undef: unknown;
+        eof: unknown;
         to_write(value: unknown): string;
     };
     export default BiwaScheme;
@@ -27,7 +29,7 @@ declare module "tau-prolog" {
     const prolog: {
         create(limit: number): {
             streams: {
-                user_input: { stream: { get(): string; eof(): boolean } };
+                user_input: { stream: { get(length: number, position: number): string; eof(position: number): boolean } };
                 user_output: Output;
                 user_error: Output;
             };

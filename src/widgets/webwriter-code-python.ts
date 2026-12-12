@@ -1,4 +1,4 @@
-import { execute } from "../model/python/python-module";
+import { callFunction, execute } from "../model/python/python-module";
 import { offlineRuntimeAssets } from "../model/runtime-assets";
 import { pythonAssets, pythonWorker } from "../model/python/python-assets";
 import { python } from "@codemirror/lang-python";
@@ -27,5 +27,9 @@ export class WebwriterCodePython extends Code {
             languageExtension: python(),
             execute,
         });
+    }
+
+    protected callFunction(code: string, name: string, args: unknown[], signal: AbortSignal) {
+        return callFunction(code, name, args, this, signal);
     }
 }

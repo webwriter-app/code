@@ -55,6 +55,17 @@ describe("code widgets", function () {
       hideCode: "hide-code",
       showExecutionTime: "showexecutiontime",
       hideExecutionCount: "hide-execution-count",
+      showInput: "show-input",
+      hideScoring: "hide-scoring",
+    };
+    // The exercise settings with values.
+    const valued: Record<string, string> = {
+      gradingMethod: "grading-method",
+      points: "points",
+      label: "label",
+      rubric: "rubric",
+      compare: "compare",
+      tolerance: "tolerance",
     };
 
     afterEach(function () {
@@ -64,8 +75,14 @@ describe("code widgets", function () {
     it("are authored attributes and the drawer declares them with localized labels", async function () {
       const element = await mount("javascript");
       const options = element.options;
-      assert.deepEqual(Object.keys(options).sort(), Object.keys(attributes).sort());
-      const groups: Record<string, string> = { disableExecution: "execution", autoRun: "execution", autocomplete: "editor" };
+      assert.deepEqual(Object.keys(options).sort(), [...Object.keys(attributes), ...Object.keys(valued)].sort());
+      const groups: Record<string, string> = {
+        disableExecution: "execution",
+        autoRun: "execution",
+        autocomplete: "editor",
+        showInput: "execution",
+        hideScoring: "exercise",
+      };
       for (const [name, attribute] of Object.entries(attributes)) {
         assert.equal(options[name].attribute, attribute, name);
         assert.strictEqual(options[name].type, Boolean, name);
@@ -76,6 +93,11 @@ describe("code widgets", function () {
         await until(() => element.getAttribute(attribute) === "", `attribute ${attribute}`);
         element.removeAttribute(attribute);
         assert.isFalse(element[name], name);
+      }
+      for (const [name, attribute] of Object.entries(valued)) {
+        assert.equal(options[name].attribute, attribute, name);
+        assert.equal(options[name].group, "exercise", name);
+        assert.isString(options[name].label._, name);
       }
       assert.deepEqual(Object.keys(element.actions), ["resetExecutionCount"]);
 
@@ -89,6 +111,7 @@ describe("code widgets", function () {
       assert.isAbove(changes, 0);
       assert.equal(element.actions.resetExecutionCount.label._, "Ausführungszähler zurücksetzen");
       assert.equal(element.optionGroups.execution.label._, "Codeausführung");
+      assert.equal(element.optionGroups.exercise.label._, "Übung");
     });
 
     it("hide the code in read mode and show it in edit mode", async function () {

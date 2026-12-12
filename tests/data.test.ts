@@ -125,7 +125,7 @@ describe("code widget data", function () {
 
     it("publishes the output text and the failure state of the last run", async function () {
       const widget = await mount("javascript", 'console.log("hello", 2); console.error("bad");');
-      assert.deepEqual(Object.keys(signalsOf(widget)).sort(), ["failed", "output"]);
+      assert.deepEqual(Object.keys(signalsOf(widget)).sort(), ["complete", "failed", "output", "score"]);
       assert.equal(signalsOf(widget).output.get(), "");
       assert.isFalse(signalsOf(widget).failed.get());
       const output = signalsOf(widget).output;

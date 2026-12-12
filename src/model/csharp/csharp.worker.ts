@@ -1,7 +1,19 @@
-import { replyWithResult } from "../run-worker";
+import { perInput, replyWithResult, type InputRequest } from "../run-worker";
 import { readRuntimeArchive } from "../runtime-archive";
 
-replyWithResult(async ({ code, assets: [archive] }: { code: string; assets: Blob[] }) => {
+/**
+ * The program reads standard input from a file: this class, added after the program, sets `Console.In`
+ * before `Main` or the top-level statements start. Only the file name is generated here.
+ */
+const inputReader = (path: string) => `
+static class WebWriterStandardInput__
+{
+    [System.Runtime.CompilerServices.ModuleInitializer]
+    internal static void Read() => System.Console.SetIn(new System.IO.StreamReader("${path}"));
+}
+`;
+
+replyWithResult(async ({ code, assets: [archive], ...input }: { code: string; assets: Blob[] } & InputRequest) => {
     const files = await readRuntimeArchive(archive);
     const modules = new Map<string, string>();
     const moduleURL = (name: string) => {
@@ -37,8 +49,17 @@ replyWithResult(async ({ code, assets: [archive] }: { code: string; assets: Blob
             engine.Module.FS_createDataFile("/references", filename, bytes, true, false, true);
             names.push(filename.slice(0, -4));
         }
-        // The runner throws for compilation errors and uncaught exceptions.
-        return { text: (await exports.Program.Run(code, names.join("\n"))) as string };
+        let run = 0;
+        return await perInput(input, async (stdin) => {
+            let source = code;
+            if (stdin) {
+                const filename = `webwriter-stdin-${run++}.txt`;
+                engine.Module.FS_createDataFile("/", filename, new TextEncoder().encode(stdin), true, false, true);
+                source = code + "\n" + inputReader("/" + filename);
+            }
+            // The runner throws for compilation errors and uncaught exceptions.
+            return { text: (await exports.Program.Run(source, names.join("\n"))) as string };
+        });
     } finally {
         for (const url of modules.values()) URL.revokeObjectURL(url);
     }

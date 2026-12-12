@@ -26,6 +26,7 @@ export class WebwriterCodeWebassembly extends Code {
             name: "WebAssembly",
             languageExtension: wast(),
             execute,
+            input: false,
         });
     }
 }
