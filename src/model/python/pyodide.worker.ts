@@ -2,13 +2,53 @@
 import type { loadPyodide } from "pyodide";
 import { pyodideRoot } from "./python-assets";
 
+type Pyodide = Awaited<ReturnType<typeof loadPyodide>>;
+type PythonFunction = ((...args: unknown[]) => unknown) & { destroy?(): void };
+
 let stdout = "";
-let pyodide: Awaited<ReturnType<typeof loadPyodide>> | undefined;
+let pyodide: Pyodide | undefined;
+let helpers: { setStdin: PythonFunction; call: PythonFunction } | undefined;
 const networkFetch = globalThis.fetch.bind(globalThis);
 
-self.onmessage = async ({
-    data: { code, assets },
-}: MessageEvent<{ code: string; assets?: { wasm: Blob; lock: Blob; stdlib: Blob } }>) => {
+/**
+ * Fixed helpers. Standard input becomes a StringIO, so that `input()` and `sys.stdin` read it and a run
+ * does not see what an earlier run left in the buffer. A test calls a function with arguments from JSON
+ * and returns its result as JSON; neither the test's data nor the function name becomes Python code.
+ */
+const helperSource = `
+import io, json, sys
+
+def set_stdin(text):
+    sys.stdin = io.StringIO(text)
+
+def call(namespace, name, arguments_json):
+    function = namespace.get(name)
+    if not callable(function):
+        raise NameError(f"function '{name}' is not defined")
+    return json.dumps(function(*json.loads(arguments_json)), allow_nan=False)
+`;
+
+function loadHelpers(python: Pyodide) {
+    const scope = python.toPy({});
+    python.runPython(helperSource, { globals: scope });
+    helpers = { setStdin: scope.get("set_stdin"), call: scope.get("call") };
+    scope.destroy();
+    return helpers;
+}
+
+export type PythonRequest = {
+    code: string;
+    assets?: { wasm: Blob; lock: Blob; stdlib: Blob };
+    /** Standard input; default empty. */
+    stdin?: string;
+    /** Run in new globals instead of those that the Python cells of the document share (tests). */
+    isolated?: boolean;
+    /** Then call this function with JSON arguments and reply with its result as JSON in `value`. */
+    call?: { name: string; args: string };
+};
+
+self.onmessage = async ({ data: { code, assets, stdin = "", isolated, call } }: MessageEvent<PythonRequest>) => {
+    let scope: ReturnType<Pyodide["toPy"]> | undefined;
     try {
         if (!pyodide) {
             if (!assets) throw new Error("Python runtime assets are missing");
@@ -32,17 +72,32 @@ self.onmessage = async ({
                 URL.revokeObjectURL(lockFileURL);
                 URL.revokeObjectURL(stdLibURL);
             }
+            const decoder = new TextDecoder();
             pyodide.setStdout({
-                batched: (message: string) => {
-                    stdout += message + "\n";
+                write: (buffer: Uint8Array) => {
+                    stdout += decoder.decode(buffer, { stream: true });
+                    return buffer.length;
                 },
             });
         }
+        const { setStdin, call: callFunction } = helpers ?? loadHelpers(pyodide);
+        setStdin(stdin);
 
         await pyodide.loadPackagesFromImports(code);
-        await pyodide.runPythonAsync(code);
+        // The run's time limit starts now, after loading the runtime and the packages.
+        self.postMessage({ started: true });
+        if (isolated) scope = pyodide.toPy({ __name__: "__main__" });
+        await pyodide.runPythonAsync(code, scope ? { globals: scope } : undefined);
+        if (call) {
+            const value = callFunction(scope ?? pyodide.globals, call.name, call.args) as string;
+            flushOutput(pyodide);
+            self.postMessage({ results: stdout, value });
+            return;
+        }
+        flushOutput(pyodide);
         self.postMessage({ results: stdout });
     } catch (error) {
+        if (pyodide) flushOutput(pyodide);
         // `sys.exit()` and `sys.exit(0)` end a program successfully, as they do in a script.
         if (pyodide && (error as { type?: unknown }).type === "SystemExit" && exitedCleanly(pyodide)) {
             self.postMessage({ results: stdout });
@@ -55,12 +110,22 @@ self.onmessage = async ({
             initializationError: !pyodide,
         });
     } finally {
+        scope?.destroy();
         stdout = "";
     }
 };
 
+/** Writes what Python still buffers of the output. */
+function flushOutput(python: Pyodide) {
+    try {
+        python.runPython("import sys\nsys.stdout.flush()");
+    } catch {
+        // A program that closed or replaced sys.stdout keeps what it wrote.
+    }
+}
+
 /** Whether the SystemExit that ended the run has exit status 0: its code is None or the integer 0. */
-function exitedCleanly(python: NonNullable<typeof pyodide>) {
+function exitedCleanly(python: Pyodide) {
     const scope = python.toPy({});
     try {
         const check = "import sys\ncode = sys.last_exc.code\ncode is None or isinstance(code, int) and code == 0";

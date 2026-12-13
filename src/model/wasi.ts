@@ -3,7 +3,13 @@ import { ConsoleStdout, Directory, File, OpenFile, PreopenDirectory, WASI } from
 export { Directory, File, PreopenDirectory };
 export type { Inode } from "@bjorn3/browser_wasi_shim";
 
-export async function executeWasi(module: WebAssembly.Module, args: string[], directories: PreopenDirectory[] = []) {
+/** Runs a WASI program. `stdin` is its whole standard input; reads after it get end of file. */
+export async function executeWasi(
+    module: WebAssembly.Module,
+    args: string[],
+    directories: PreopenDirectory[] = [],
+    stdin = "",
+) {
     let stdout = "";
     let stderr = "";
     const out = new TextDecoder();
@@ -12,7 +18,7 @@ export async function executeWasi(module: WebAssembly.Module, args: string[], di
         args,
         [],
         [
-            new OpenFile(new File(new Uint8Array())),
+            new OpenFile(new File(new TextEncoder().encode(stdin))),
             new ConsoleStdout((bytes) => {
                 stdout += out.decode(bytes, { stream: true });
             }),

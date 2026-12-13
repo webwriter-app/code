@@ -1,12 +1,14 @@
 import { readRuntimeArchive } from "../runtime-archive";
-import { replyWithResult } from "../run-worker";
+import { perInput, replyWithResult, type InputRequest } from "../run-worker";
 import { Directory, executeWasi, File, type Inode, PreopenDirectory, wasiText } from "../wasi";
 
 function decompress(asset: Blob) {
     return new Response(asset.stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
 }
 
-replyWithResult(async ({ code, assets: [compilerWasm, linkerWasm, stdlib] }: { code: string; assets: Blob[] }) => {
+type GoInput = { code: string; assets: Blob[] } & InputRequest;
+
+replyWithResult(async ({ code, assets: [compilerWasm, linkerWasm, stdlib], ...input }: GoInput) => {
     const [compiler, linker, archive] = await Promise.all([
         decompress(compilerWasm).then(WebAssembly.compile),
         decompress(linkerWasm).then(WebAssembly.compile),
@@ -56,6 +58,9 @@ replyWithResult(async ({ code, assets: [compilerWasm, linkerWasm, stdlib] }: { c
     );
     if (link.status) throw new Error(link.stderr || link.stdout || "Go linking failed");
     const program = work.dir.contents.get("main.wasm") as File;
-    const result = await executeWasi(await WebAssembly.compile(program.data.slice().buffer), ["main"]);
-    return { text: wasiText(result), failed: result.status !== 0 };
+    const binary = await WebAssembly.compile(program.data.slice().buffer);
+    return perInput(input, async (stdin) => {
+        const result = await executeWasi(binary, ["main"], [], stdin);
+        return { text: wasiText(result), failed: result.status !== 0 };
+    });
 });

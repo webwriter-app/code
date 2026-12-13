@@ -33,7 +33,11 @@ async function initializeCompiler({ wasm, sdk, classlib }: { wasm: Blob; sdk: Bl
 let diagnostics: any[] = [];
 
 self.onmessage = async (event) => {
-    const { code, mainClass, assets } = event.data;
+    const { sources, mainClass, assets } = event.data as {
+        sources: { path: string; content: string }[];
+        mainClass: string;
+        assets: { wasm: Blob; sdk: Blob; classlib: Blob };
+    };
     try {
         await initializeCompiler(assets);
     } catch (error) {
@@ -47,7 +51,7 @@ self.onmessage = async (event) => {
     compiler.clearOutputFiles();
 
     try {
-        compiler.addSourceFile(`${mainClass}.java`, code);
+        for (const { path, content } of sources) compiler.addSourceFile(path, content);
         if (!compiler.compile()) throw "Compilation failed!";
         if (
             !compiler.generateWebAssembly({

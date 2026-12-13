@@ -88,6 +88,290 @@
   <source>Only the first 500 rows are shown.</source>
   <target>Nur die ersten 500 Zeilen werden angezeigt.</target>
 </trans-unit>
+<trans-unit id="s2a6361a91615fecd">
+  <source>The test took too long.</source>
+  <target>Der Test hat zu lange gedauert.</target>
+</trans-unit>
+<trans-unit id="s06471a3c2aed9b4b">
+  <source>Input field</source>
+  <target>Eingabefeld</target>
+</trans-unit>
+<trans-unit id="s82d13a908d525570">
+  <source>Grading method</source>
+  <target>Bewertung</target>
+</trans-unit>
+<trans-unit id="s8628e551f68cda1c">
+  <source>Share of tests passed</source>
+  <target>Anteil bestandener Tests</target>
+</trans-unit>
+<trans-unit id="se4b03488fa012eff">
+  <source>All tests must pass</source>
+  <target>Alle Tests müssen bestehen</target>
+</trans-unit>
+<trans-unit id="s862ee826ed9e561c">
+  <source>Self-assessment</source>
+  <target>Selbsteinschätzung</target>
+</trans-unit>
+<trans-unit id="s96d046d2f7e07e3b">
+  <source>Ungraded</source>
+  <target>Unbewertet</target>
+</trans-unit>
+<trans-unit id="scabf78417c4e5d86">
+  <source>Points</source>
+  <target>Punkte</target>
+</trans-unit>
+<trans-unit id="s99f110d27e30b289">
+  <source>Title</source>
+  <target>Titel</target>
+</trans-unit>
+<trans-unit id="saa48690ce74705d4">
+  <source>Hide points</source>
+  <target>Punkte ausblenden</target>
+</trans-unit>
+<trans-unit id="s8ddb82b4aa08125b">
+  <source>Self-check criteria</source>
+  <target>Kriterien zur Selbstkontrolle</target>
+</trans-unit>
+<trans-unit id="sf29c462255447f71">
+  <source>Compare output</source>
+  <target>Ausgabe vergleichen</target>
+</trans-unit>
+<trans-unit id="sfdb6809f888da282">
+  <source>Ignore surrounding whitespace</source>
+  <target>Leerraum am Rand ignorieren</target>
+</trans-unit>
+<trans-unit id="sa6bdee79e460d00b">
+  <source>Exact text</source>
+  <target>Genauer Text</target>
+</trans-unit>
+<trans-unit id="sab9d433cdd847104">
+  <source>Numbers with tolerance</source>
+  <target>Zahlen mit Toleranz</target>
+</trans-unit>
+<trans-unit id="s0ac2f44b55475b68">
+  <source>Tolerance</source>
+  <target>Toleranz</target>
+</trans-unit>
+<trans-unit id="s08494ce5a2120fbb">
+  <source>Exercise</source>
+  <target>Übung</target>
+</trans-unit>
+<trans-unit id="s0dec0827c2eb0659">
+  <source><x id="0" equiv-text="${this.languageModule.name}"/> has no function tests.</source>
+  <target>Für <x id="0" equiv-text="${this.languageModule.name}"/> gibt es keine Funktionstests.</target>
+</trans-unit>
+<trans-unit id="sdb1595f5c742dfbb">
+  <source>Input</source>
+  <target>Eingabe</target>
+</trans-unit>
+<trans-unit id="s73feab3544c345b1">
+  <source>point</source>
+  <target>Punkt</target>
+</trans-unit>
+<trans-unit id="sdd02ad83d7cf88a6">
+  <source>points</source>
+  <target>Punkte</target>
+</trans-unit>
+<trans-unit id="sb58bd9e06b83960f">
+  <source>Not graded</source>
+  <target>Nicht bewertet</target>
+</trans-unit>
+<trans-unit id="s43f438831bf2524d">
+  <source>Unanswered</source>
+  <target>Nicht beantwortet</target>
+</trans-unit>
+<trans-unit id="s9dcffdd89c8e0f58">
+  <source>Hint</source>
+  <target>Hinweis</target>
+</trans-unit>
+<trans-unit id="sdfa47b9ce9ac1889">
+  <source>Call</source>
+  <target>Aufruf</target>
+</trans-unit>
+<trans-unit id="sc4aaffd318818f28">
+  <source>Expected return value</source>
+  <target>Erwarteter Rückgabewert</target>
+</trans-unit>
+<trans-unit id="s06fde16a4491047e">
+  <source>Returned</source>
+  <target>Zurückgegeben</target>
+</trans-unit>
+<trans-unit id="s5f343a43e7ea9f91">
+  <source>Error</source>
+  <target>Fehler</target>
+</trans-unit>
+<trans-unit id="sbab09ffc99a95306">
+  <source>Expected output</source>
+  <target>Erwartete Ausgabe</target>
+</trans-unit>
+<trans-unit id="sfd77270c3f54f664">
+  <source>Output</source>
+  <target>Ausgabe</target>
+</trans-unit>
+<trans-unit id="s875c280852c2639d">
+  <source>Running tests…</source>
+  <target>Tests laufen…</target>
+</trans-unit>
+<trans-unit id="s1334d2086e3a839d">
+  <source>Model solution:</source>
+  <target>Musterlösung:</target>
+</trans-unit>
+<trans-unit id="s8d398f2faac41867">
+  <source><x id="0" equiv-text="${passedShown}"/> of <x id="1" equiv-text="${shown.length}"/> tests passed</source>
+  <target><x id="0" equiv-text="${passedShown}"/> von <x id="1" equiv-text="${shown.length}"/> Tests bestanden</target>
+</trans-unit>
+<trans-unit id="s158cfb3a43b39f69">
+  <source>The program changed. Run the tests again.</source>
+  <target>Das Programm wurde geändert. Führe die Tests erneut aus.</target>
+</trans-unit>
+<trans-unit id="sdf45a5aec012f582">
+  <source>Tests</source>
+  <target>Tests</target>
+</trans-unit>
+<trans-unit id="sb7c77d0415de05cf">
+  <source>Run tests</source>
+  <target>Tests ausführen</target>
+</trans-unit>
+<trans-unit id="s753aa5f05f4d18f3">
+  <source>Test <x id="0" equiv-text="${index + 1}"/></source>
+  <target>Test <x id="0" equiv-text="${index + 1}"/></target>
+</trans-unit>
+<trans-unit id="s886897f2fd4edb99">
+  <source>Hidden</source>
+  <target>Verborgen</target>
+</trans-unit>
+<trans-unit id="s0b355fde970b0df9">
+  <source>passed</source>
+  <target>bestanden</target>
+</trans-unit>
+<trans-unit id="sd7338946b42394f4">
+  <source>failed</source>
+  <target>nicht bestanden</target>
+</trans-unit>
+<trans-unit id="s832a528344af5029">
+  <source>Hidden tests: <x id="0" equiv-text="${hiddenPassed}"/> of <x id="1" equiv-text="${hidden.length}"/> passed</source>
+  <target>Verborgene Tests: <x id="0" equiv-text="${hiddenPassed}"/> von <x id="1" equiv-text="${hidden.length}"/> bestanden</target>
+</trans-unit>
+<trans-unit id="sbcfa63fe2fe92520">
+  <source>Hidden tests: <x id="0" equiv-text="${hidden.length}"/>, checked when you submit</source>
+  <target>Verborgene Tests: <x id="0" equiv-text="${hidden.length}"/>, geprüft beim Abgeben</target>
+</trans-unit>
+<trans-unit id="s4fbbd7cda193cc78">
+  <source>Run the tests first.</source>
+  <target>Führe zuerst die Tests aus.</target>
+</trans-unit>
+<trans-unit id="scd1dd6ff53d0d01a">
+  <source>Try again</source>
+  <target>Erneut versuchen</target>
+</trans-unit>
+<trans-unit id="s42cbd8dca939a9c7">
+  <source>Check</source>
+  <target>Prüfen</target>
+</trans-unit>
+<trans-unit id="sb3d4f79d9d8b71e5">
+  <source>Submit</source>
+  <target>Abgeben</target>
+</trans-unit>
+<trans-unit id="s77c6bf991aa9839e">
+  <source>Self-check</source>
+  <target>Selbstkontrolle</target>
+</trans-unit>
+<trans-unit id="s4158d5fc29a1f991">
+  <source>Correct</source>
+  <target>Richtig</target>
+</trans-unit>
+<trans-unit id="s19d2c07c1effbdaf">
+  <source>Partially correct</source>
+  <target>Teilweise richtig</target>
+</trans-unit>
+<trans-unit id="s71ba655ef7772e6c">
+  <source>Incorrect</source>
+  <target>Falsch</target>
+</trans-unit>
+<trans-unit id="sb2b44de8a70ae954">
+  <source><x id="0" equiv-text="${this.formatPoints(score)}"/> of <x id="1" equiv-text="${this.formatPoints(this.maximumPoints)}"/></source>
+  <target><x id="0" equiv-text="${this.formatPoints(score)}"/> von <x id="1" equiv-text="${this.formatPoints(this.maximumPoints)}"/></target>
+</trans-unit>
+<trans-unit id="sc31588c2d0959d55">
+  <source>Model solution</source>
+  <target>Musterlösung</target>
+</trans-unit>
+<trans-unit id="sbb588bb505779122">
+  <source>Feedback</source>
+  <target>Feedback</target>
+</trans-unit>
+<trans-unit id="s3b5a54ced8d1a29c">
+  <source>Enter a JSON value, such as 5, "text" or [1, 2].</source>
+  <target>Gib einen JSON-Wert ein, etwa 5, "Text" oder [1, 2].</target>
+</trans-unit>
+<trans-unit id="s47c33f9004bf693c">
+  <source>Add task text</source>
+  <target>Aufgabentext hinzufügen</target>
+</trans-unit>
+<trans-unit id="s2ad1881dc4652c81">
+  <source>Remove task text</source>
+  <target>Aufgabentext entfernen</target>
+</trans-unit>
+<trans-unit id="s4f5fcf942bca6be5">
+  <source>Add hint</source>
+  <target>Hinweis hinzufügen</target>
+</trans-unit>
+<trans-unit id="s823c091104445186">
+  <source>Remove hint</source>
+  <target>Hinweis entfernen</target>
+</trans-unit>
+<trans-unit id="s7798e331397a8f33">
+  <source>Add feedback</source>
+  <target>Feedback hinzufügen</target>
+</trans-unit>
+<trans-unit id="sd98791ec2fa7277c">
+  <source>Remove feedback</source>
+  <target>Feedback entfernen</target>
+</trans-unit>
+<trans-unit id="sef49aec68fd1dc66">
+  <source>Name</source>
+  <target>Name</target>
+</trans-unit>
+<trans-unit id="s07da69ddbc0d4c69">
+  <source>Function</source>
+  <target>Funktion</target>
+</trans-unit>
+<trans-unit id="s8a6220926df0c112">
+  <source>Arguments (JSON list)</source>
+  <target>Argumente (JSON-Liste)</target>
+</trans-unit>
+<trans-unit id="s83bce9b892ee3f77">
+  <source>Return value (JSON)</source>
+  <target>Rückgabewert (JSON)</target>
+</trans-unit>
+<trans-unit id="sac950bb7eabc7b3f">
+  <source>Hidden from learners</source>
+  <target>Für Lernende verborgen</target>
+</trans-unit>
+<trans-unit id="s95b28b33d3061e33">
+  <source>Remove test</source>
+  <target>Test entfernen</target>
+</trans-unit>
+<trans-unit id="sedebb68f423543c8">
+  <source><x id="0" equiv-text="${this.languageModule.name}"/> programs cannot read standard input here, so test input is not used.</source>
+  <target><x id="0" equiv-text="${this.languageModule.name}"/>-Programme können hier keine Standardeingabe lesen, daher wird die Testeingabe nicht verwendet.</target>
+</trans-unit>
+<trans-unit id="sc4cf237d275ab7f7">
+  <source>Add output test</source>
+  <target>Ausgabetest hinzufügen</target>
+</trans-unit>
+<trans-unit id="sd902989453b92608">
+  <source>Add function test</source>
+  <target>Funktionstest hinzufügen</target>
+</trans-unit>
+<trans-unit id="s007a750f872d9a6f">
+  <source>Model solution (shown after submitting)</source>
+  <target>Musterlösung (nach dem Abgeben sichtbar)</target>
+</trans-unit>
+<trans-unit id="sd44d2ccd39689b08">
+  <source>Run tests on model solution</source>
+  <target>Tests mit der Musterlösung ausführen</target>
+</trans-unit>
 </body>
   </file>
 </xliff>

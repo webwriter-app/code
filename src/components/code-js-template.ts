@@ -7,7 +7,9 @@ import CaretRightIcon from "@tabler/icons/filled/caret-right.svg";
 import ErrorIcon from "@tabler/icons/filled/alert-circle.svg";
 import WarningIcon from "@tabler/icons/filled/alert-triangle.svg";
 import { createCodeWorker } from "../model/code-worker";
-import { Code, type Diagnostic, type LogResult } from "./code-template";
+import { valueText } from "../model/output-text";
+import { appendTestCode } from "../model/exercise";
+import { Code, type CallResult, type Diagnostic, type LogResult, type RunCapture, type RunInput } from "./code-template";
 import type {
     ExecuteCodeMessage,
     FromWorkerMessage,
@@ -17,8 +19,18 @@ import type {
     SerializedValue,
 } from "../model/javascript/javascript.worker";
 
+/** How long one test may run before it fails. */
+const TEST_TIMEOUT = 10_000;
+
+type IsolatedRun = { output: string; value?: string; error?: string };
+
 export abstract class CodeJsTemplate extends Code {
     private worker: Worker | null = null;
+
+    private readonly transpile: boolean;
+
+    /** The last TypeScript program that tests compiled, so that each test does not compile it again. */
+    private compiled?: { source: string; result: Promise<{ code: string; diagnostics: Diagnostic[] }> };
 
     private workerAlive = false;
 
@@ -55,7 +67,12 @@ export abstract class CodeJsTemplate extends Code {
                     this.workerAlive = true;
                     const listeners = new AbortController();
                     return new Promise<void>((resolve, reject) => {
-                        const abort = () => reject(signal.reason);
+                        // Stop ends the program: its worker goes, with what it logged so far kept.
+                        const abort = () => {
+                            this.flushLogs();
+                            this.stopWorker();
+                            reject(signal.reason);
+                        };
                         const fail = (event: Event) => {
                             event.preventDefault();
                             this.flushLogs();
@@ -78,6 +95,7 @@ export abstract class CodeJsTemplate extends Code {
                             type: "execute",
                             executionId: "main",
                             code: compiled.code,
+                            stdin: context.stdin,
                         } satisfies ExecuteCodeMessage);
                     }).finally(() => {
                         listeners.abort();
@@ -88,7 +106,90 @@ export abstract class CodeJsTemplate extends Code {
                 });
             },
             languageExtension,
+            appendTest: appendTestCode,
         });
+        this.transpile = transpile;
+    }
+
+    private assetsToLoad() {
+        return this.transpile ? [javascriptWorker, typescriptWorker] : [javascriptWorker];
+    }
+
+    /** Runs code in a new worker, apart from Run, and collects its console lines as text (tests). */
+    private runIsolated(
+        code: string,
+        message: Pick<ExecuteCodeMessage, "stdin" | "call">,
+        signal: AbortSignal,
+    ): Promise<IsolatedRun> {
+        return this.withRuntimeAssets(this.assetsToLoad(), signal, async (runtime) => {
+            const source = await runtime.asset(javascriptWorker).text();
+            let program = code;
+            if (this.transpile) {
+                if (this.compiled?.source !== code) {
+                    const result = runtime
+                        .asset(typescriptWorker)
+                        .text()
+                        .then((compiler) =>
+                            runInWorker<{ code: string; diagnostics: Diagnostic[] }>(compiler, { code }, signal, 60_000),
+                        );
+                    this.compiled = { source: code, result };
+                    result.catch(() => {
+                        if (this.compiled?.result === result) this.compiled = undefined;
+                    });
+                }
+                const { code: javascript, diagnostics } = await this.compiled.result;
+                if (diagnostics.length) return { output: "", error: diagnostics.map((item) => item.message).join("\n") };
+                program = javascript;
+            }
+            signal.throwIfAborted();
+            const worker = createCodeWorker(source);
+            const timeout = AbortSignal.any([signal, AbortSignal.timeout(TEST_TIMEOUT)]);
+            const listeners = new AbortController();
+            try {
+                return await new Promise<IsolatedRun>((resolve, reject) => {
+                    const lines: string[] = [];
+                    timeout.addEventListener(
+                        "abort",
+                        () =>
+                            signal.aborted
+                                ? reject(signal.reason)
+                                : resolve({ output: lines.join(""), error: this.msg("The test took too long.") }),
+                        { signal: listeners.signal },
+                    );
+                    worker.onmessage = ({ data }: MessageEvent<FromWorkerMessage>) => {
+                        if (data.type === "log") lines.push(data.logs.map((value) => valueText(value)).join(" ") + "\n");
+                        else if (data.type === "consoleClear") lines.length = 0;
+                        else if (data.type === "executionStatus" && data.status === "terminated") {
+                            resolve({ output: lines.join(""), value: data.value, error: data.error });
+                        }
+                    };
+                    worker.onerror = worker.onmessageerror = (event: Event) => {
+                        event.preventDefault();
+                        reject(new Error((event as ErrorEvent).message || "Could not start the JavaScript runtime"));
+                    };
+                    worker.postMessage({ type: "execute", executionId: "test", code: program, ...message } satisfies ExecuteCodeMessage);
+                });
+            } finally {
+                listeners.abort();
+                worker.terminate();
+            }
+        });
+    }
+
+    /** Each input runs in a new worker, so that runs do not share globals. */
+    protected async runInputs(code: string, inputs: RunInput[], signal: AbortSignal): Promise<RunCapture[]> {
+        const captures: RunCapture[] = [];
+        for (const { stdin } of inputs) {
+            const { output, error } = await this.runIsolated(code, { stdin }, signal);
+            captures.push({ output, error });
+        }
+        return captures;
+    }
+
+    protected async callFunction(code: string, name: string, args: unknown[], signal: AbortSignal): Promise<CallResult> {
+        const { output, value, error } = await this.runIsolated(code, { call: { name, args } }, signal);
+        if (error !== undefined) return { output, error };
+        return { output, value: value === undefined ? undefined : JSON.parse(value) };
     }
 
     disconnectedCallback() {

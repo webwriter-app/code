@@ -4,6 +4,7 @@ import { customElement } from "lit/decorators.js";
 import { TextRuntimeCode } from "../components/text-runtime-code";
 import { offlineRuntimeAssets } from "../model/runtime-assets";
 import { sourceConversions } from "../model/source-files";
+import { appendPhpTest } from "../model/php/php-tests";
 
 /**
  * Runnable PHP 8.4 cell (WordPress Playground's PHP build): `echo` output is shown, followed by warnings and errors. The opening `<?php` tag is optional.
@@ -21,6 +22,6 @@ export class WebwriterCodePhp extends TextRuntimeCode {
     }
 
     constructor() {
-        super("PHP", php(), phpWorker, phpAssets);
+        super("PHP", php(), phpWorker, phpAssets, undefined, { appendTest: appendPhpTest });
     }
 }

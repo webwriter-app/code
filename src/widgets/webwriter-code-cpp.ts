@@ -4,6 +4,7 @@ import { customElement } from "lit/decorators.js";
 import { TextRuntimeCode } from "../components/text-runtime-code";
 import { offlineRuntimeAssets } from "../model/runtime-assets";
 import { sourceConversions } from "../model/source-files";
+import { appendCTest } from "../model/cpp/cpp-tests";
 
 /**
  * Runnable C++ cell (Clang, compiled to WebAssembly with WASI): write a complete program with `int main()` and the standard library, such as `iostream` and `vector`. Exceptions are disabled, so `throw` and `try` do not compile. Compiler errors and the output are shown as text; a nonzero exit status is reported after the output.
@@ -21,6 +22,6 @@ export class WebwriterCodeCpp extends TextRuntimeCode {
     }
 
     constructor() {
-        super("C++", cpp(), cppWorker, cppAssets, "cpp");
+        super("C++", cpp(), cppWorker, cppAssets, "cpp", { appendTest: appendCTest });
     }
 }

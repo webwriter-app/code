@@ -5,6 +5,7 @@ import { customElement } from "lit/decorators.js";
 import { TextRuntimeCode } from "../components/text-runtime-code";
 import { offlineRuntimeAssets } from "../model/runtime-assets";
 import { sourceConversions } from "../model/source-files";
+import { appendTestCode } from "../model/exercise";
 
 /**
  * Runnable Bash cell (just-bash): a Bash-compatible shell with a virtual file system and common commands such as `echo`, `ls`, `grep`, `sed`, `awk` and `sort`. Each Run starts with a fresh file system; the output is stdout, then stderr, then a note about a nonzero exit status.
@@ -27,6 +28,8 @@ export class WebwriterCodeShell extends TextRuntimeCode {
             new LanguageSupport(StreamLanguage.define(shell as unknown as StreamParser<unknown>)),
             shellWorker,
             [],
+            undefined,
+            { appendTest: appendTestCode },
         );
     }
 }

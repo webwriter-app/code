@@ -4,13 +4,14 @@ import { replyWithResult } from "../run-worker";
 
 lists(prolog);
 
-replyWithResult(async ({ code, goal }: { code: string; goal: string }) => {
+replyWithResult(async ({ code, goal, stdin = "" }: { code: string; goal: string; stdin?: string }) => {
     const session = prolog.create(100_000);
     const answers: { text: string }[] = [];
     let output = "";
     session.streams.user_input.stream = {
-        get: () => "end_of_stream",
-        eof: () => true,
+        get: (length: number, position: number) =>
+            position >= stdin.length ? "end_of_stream" : stdin.substring(position, position + length),
+        eof: (position: number) => position >= stdin.length,
     };
     const outputStream = {
         put(text: string) {

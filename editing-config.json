@@ -305,7 +305,8 @@
         ],
         "exportFormats": [
             ".js"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./widgets/webwriter-code-java": {
         "uninsertable": true,
@@ -413,7 +414,8 @@
         ],
         "exportFormats": [
             ".java"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/java": {
         "iconWidget": "webwriter-code-java",
@@ -622,7 +624,8 @@
         ],
         "exportFormats": [
             ".ts"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./widgets/webwriter-code-python": {
         "label": {
@@ -729,7 +732,8 @@
         ],
         "exportFormats": [
             ".py"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./widgets/webwriter-code-webassembly": {
         "label": {
@@ -837,7 +841,8 @@
         ],
         "exportFormats": [
             ".wat"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./widgets/webwriter-code-html": {
         "label": {
@@ -1156,7 +1161,8 @@
         ],
         "exportFormats": [
             ".sql"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/sql": {
         "iconWidget": "webwriter-code-sql",
@@ -1366,7 +1372,8 @@
         ],
         "exportFormats": [
             ".lua"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/lua": {
         "iconWidget": "webwriter-code-lua",
@@ -1577,7 +1584,8 @@
         ],
         "exportFormats": [
             ".pl"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/prolog": {
         "iconWidget": "webwriter-code-prolog",
@@ -1788,7 +1796,8 @@
         ],
         "exportFormats": [
             ".scm"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/scheme": {
         "iconWidget": "webwriter-code-scheme",
@@ -1998,7 +2007,8 @@
         ],
         "exportFormats": [
             ".c"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/c": {
         "iconWidget": "webwriter-code-c",
@@ -2210,7 +2220,8 @@
         ],
         "exportFormats": [
             ".cpp"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/cpp": {
         "iconWidget": "webwriter-code-cpp",
@@ -2420,7 +2431,8 @@
         ],
         "exportFormats": [
             ".cs"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/csharp": {
         "iconWidget": "webwriter-code-csharp",
@@ -2630,7 +2642,8 @@
         ],
         "exportFormats": [
             ".php"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/php": {
         "iconWidget": "webwriter-code-php",
@@ -2840,7 +2853,8 @@
         ],
         "exportFormats": [
             ".go"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/go": {
         "iconWidget": "webwriter-code-go",
@@ -3050,7 +3064,8 @@
         ],
         "exportFormats": [
             ".rs"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/rust": {
         "iconWidget": "webwriter-code-rust",
@@ -3260,7 +3275,8 @@
         ],
         "exportFormats": [
             ".sh"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/shell": {
         "iconWidget": "webwriter-code-shell",
@@ -3380,7 +3396,8 @@
         ],
         "exportFormats": [
             ".hs"
-        ]
+        ],
+        "content": "widget? p? widget?"
     },
     "./snippets/haskell": {
         "iconWidget": "webwriter-code-haskell",
@@ -3392,6 +3409,26 @@
             "en-CA": "Code (Haskell)",
             "en-AU": "Code (Haskell)",
             "en-IN": "Code (Haskell)"
+        }
+    },
+    "./snippets/python-exercise": {
+        "iconWidget": "webwriter-code-python",
+        "label": {
+            "_": "Code exercise (Python)",
+            "en": "Code exercise (Python)",
+            "de": "Programmieraufgabe (Python)",
+            "de-AT": "Programmieraufgabe (Python)",
+            "de-CH": "Programmieraufgabe (Python)"
+        }
+    },
+    "./snippets/javascript-exercise": {
+        "iconWidget": "webwriter-code-javascript",
+        "label": {
+            "_": "Code exercise (JavaScript)",
+            "en": "Code exercise (JavaScript)",
+            "de": "Programmieraufgabe (JavaScript)",
+            "de-AT": "Programmieraufgabe (JavaScript)",
+            "de-CH": "Programmieraufgabe (JavaScript)"
         }
     }
 }

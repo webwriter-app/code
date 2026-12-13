@@ -129,6 +129,11 @@ export const style = css`
         cursor: progress;
     }
 
+    .run-note {
+        font-size: var(--sl-font-size-small);
+        color: var(--sl-color-neutral-600);
+    }
+
     .runtime-spinner {
         inline-size: 0.75em;
         block-size: 0.75em;

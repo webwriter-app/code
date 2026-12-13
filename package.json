@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/code",
-  "version": "4.2.0",
+  "version": "4.3.0",
   "description": "Write and run code in languages such as HTML, JavaScript, Python, and Rust.",
   "repository": "https://github.com/webwriter-app/code",
   "keywords": [
@@ -257,6 +257,8 @@
     },
     "./snippets/HTML.html": "./snippets/html.html",
     "./snippets/java.html": "./snippets/java.html",
+    "./snippets/python-exercise.html": "./snippets/python-exercise.html",
+    "./snippets/javascript-exercise.html": "./snippets/javascript-exercise.html",
     "./widgets/webwriter-code-java.icon.svg": "./src/widgets/webwriter-code-java.icon.svg",
     "./widgets/webwriter-code-java.*": {
       "source": "./src/widgets/webwriter-code-java.ts",
@@ -415,6 +417,10 @@
     "./tests/data.*": {
       "source": "./tests/data.test.ts",
       "default": "./dist/tests/data.*"
+    },
+    "./tests/exercise.*": {
+      "source": "./tests/exercise.test.ts",
+      "default": "./dist/tests/exercise.*"
     }
   },
   "customElements": "custom-elements.json",
