@@ -43,7 +43,7 @@ An exercise is a cell with a `tests` attribute, a JSON array ([schema](schemas/t
 </webwriter-code-python>
 ```
 
-- A code test such as `{"code": "assert square(3) == 9"}` checks the program with code of its own (Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP; in PHP, the test code continues in PHP mode, and an opening `<?php` is optional). With `expected`, it compares everything printed, the program's output included, as an output test does; without `expected`, it passes when the run ends without an error: no exception, failed assertion, compile error or failed exit. Learners see the test code unless the test is hidden, and the expected output if it has one. In other languages a code test fails with a message that the language has no code tests. Python runs it in new globals.
+- A code test such as `{"code": "assert square(3) == 9"}` checks the program with code of its own (Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++; in PHP, the test code continues in PHP mode, and an opening `<?php` is optional; in C and C++, a test code with a `main` of its own replaces the program's `main`, so that it can call the program's functions). With `expected`, it compares everything printed, the program's output included, as an output test does; without `expected`, it passes when the run ends without an error: no exception, failed assertion, compile error or failed exit. Learners see the test code unless the test is hidden, and the expected output if it has one. In other languages a code test fails with a message that the language has no code tests. Python runs it in new globals.
 - `compare`: `trim` (default) ignores spaces at line ends and blank lines at the start and end; `exact` normalizes only line breaks and one final line break; `numeric` compares words separated by any whitespace and numbers within `tolerance` (default 0.000001, absolute or relative), also the numbers that function tests return. Tests compare everything the output area shows, standard error and exit messages included, so a crash fails a test.
 - `"hidden": true` keeps a test's input and expected result from learners; they see after submitting how many hidden tests passed. `"name"` labels a test. In Prolog, a test's `"goal"` replaces the cell's query for that run.
 - `grading-method`: `partial` (default) scores the share of tests passed, `pass-fail` all or nothing, `self-assess` the share of `rubric` lines (one criterion per line) that learners tick after submitting, and `ungraded` none. A cell is an exercise with tests, or with `self-assess` or `ungraded` and no tests. `points` (default 1), `label` (the title instead of `#n`) and `hide-scoring` work as in `@webwriter/tasks`. With `disable-execution`, tests cannot run and the exercise is ungraded.
@@ -134,7 +134,7 @@ Runnable JavaScript cell: readers edit the program, press Run and see its consol
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -216,7 +216,7 @@ Live HTML editor: readers edit an HTML page or fragment, which may include `<sty
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -299,7 +299,7 @@ Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` 
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -381,7 +381,7 @@ Runnable TypeScript cell: the program is transpiled without type checking (synta
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -463,7 +463,7 @@ Runnable Python 3 cell (Pyodide): readers edit the program, press Run and see wh
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -545,7 +545,7 @@ Runnable WebAssembly Text Format (WAT) cell, assembled with WABT: the module mus
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -628,7 +628,7 @@ SQLite cell (sql.js) for practising SQL: every Run starts with an empty in-memor
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -710,7 +710,7 @@ Runnable Lua 5.4 cell (Wasmoon): `print` output is shown, and a program that pri
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -796,7 +796,7 @@ Prolog cell (Tau Prolog): the program holds facts and rules, and Run answers the
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -878,7 +878,7 @@ Runnable Scheme cell (BiwaScheme): the output is what the program displays, foll
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -960,7 +960,7 @@ Runnable C cell (Clang, compiled to WebAssembly with WASI): write a complete pro
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1042,7 +1042,7 @@ Runnable C++ cell (Clang, compiled to WebAssembly with WASI): write a complete p
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1124,7 +1124,7 @@ Runnable C# cell (Roslyn and .NET 10 in the browser): top-level statements work,
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1206,7 +1206,7 @@ Runnable PHP 8.4 cell (WordPress Playground's PHP build): `echo` output is shown
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1288,7 +1288,7 @@ Runnable Go cell (Go 1.27 compiler and linker in the browser, compiled to WASI):
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1370,7 +1370,7 @@ Runnable Rust cell (rustc's Miri interpreter via LiveCodes): write one source fi
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1452,7 +1452,7 @@ Runnable Bash cell (just-bash): a Bash-compatible shell with a virtual file syst
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1534,7 +1534,7 @@ Runnable Haskell cell (MicroHs): write a single `Main` module with `main :: IO (
 - `inputSupported`: Whether programs in this language can read standard input.
 - `testsSupported`: Whether the cell can have tests: all languages but HTML.
 - `functionsSupported`: Whether tests can call a function of the program.
-- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.
+- `codeTestsSupported`: Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.
 - `isTask`: Whether the cell is an exercise that counts as a task: it has tests, or the grading method is `self-assess` or `ungraded`.
 - `stdin`: The standard input of Run: the Input field's text when the cell shows it.
 - `code`: The program text: `code` in the data block, or the legacy `code` attribute when the block has none.
@@ -1566,7 +1566,7 @@ Shared by `<webwriter-code-javascript>`, `<webwriter-code-html>`, `<webwriter-co
 
 | Name (Attribute Name) | Type | Description | Default |
 | :-- | :-- | :-- | :-- |
-| `tests` | `CodeTest[]` | The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{"stdin": "2 3\n", "expected": "5"}` runs the program with that standard input and compares what it prints; a function test `{"call": "add", "args": [2, 3], "returns": 5}` (JavaScript, TypeScript and Python) calls a function of the program; a code test `{"code": "assert add(2, 3) == 5"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP) runs the program followed by its code and passes when the run ends without an error, or with `expected` when it prints that. `"hidden": true` keeps a test's details from learners, and `"name"` labels it. The widget obfuscates the value when an author opens the document; plain JSON is accepted. | `[]` |
+| `tests` | `CodeTest[]` | The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{"stdin": "2 3\n", "expected": "5"}` runs the program with that standard input and compares what it prints; a function test `{"call": "add", "args": [2, 3], "returns": 5}` (JavaScript, TypeScript and Python) calls a function of the program; a code test `{"code": "assert add(2, 3) == 5"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++) runs the program followed by its code and passes when the run ends without an error, or with `expected` when it prints that. `"hidden": true` keeps a test's details from learners, and `"name"` labels it. The widget obfuscates the value when an author opens the document; plain JSON is accepted. | `[]` |
 | `solution` | `string` | The model solution of an exercise, which learners see after submitting: the program text, obfuscated when an author opens the document. Plain text and a JSON string are accepted. | `""` |
 | `disableExecution` (`disable-execution`) | `boolean` | Shows the program without Run and Clear Output buttons and never runs it, even with `autorun`; offline HTML then leaves out its runtime. Readers can still edit unlocked lines. | - |
 | `autorun` | `boolean` | Runs the program once when the cell loads, for readers too, so its output (printed text, SQL result tables or the rendered page) shows without pressing Run. | - |

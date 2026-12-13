@@ -9,6 +9,7 @@ import {
   gradeOutcomes,
   parseTests,
 } from "../src/model/exercise";
+import { appendCTest } from "../src/model/cpp/cpp-tests";
 import { loadWidgets, mount, mountHTML, outputText, part, removeAll, run, until, waitForLabel, waitForOutput, type CodeWidget } from "./helpers";
 
 mocha.setup(getMochaConfig());
@@ -91,6 +92,14 @@ describe("code exercises", function () {
         { code: "print(f())", stdin: "2\n", expected: "2", hidden: true },
       ]);
       assert.deepEqual(parseTests({ expected: "1" }), []);
+    });
+
+    it("replaces the program's main with a C test's own main", function () {
+      assert.equal(appendCTest("int x;", "x = 1;"), "int x;\nx = 1;");
+      assert.equal(
+        appendCTest("int main(void) { return 0; }", "int main(void) { return 1; }"),
+        "#define main main_of_the_program\n#line 1\nint main(void) { return 0; }\n#undef main\nint main(void) { return 1; }",
+      );
     });
 
     it("compares output exactly, trimmed or with numeric tolerance", function () {
@@ -451,19 +460,33 @@ describe("code exercises", function () {
         states: ["passed", "failed"],
       },
       php: { code: "<?php function sq($x) { return $x * $x; } ?>", tests: [{ code: "echo sq(6);", expected: "36" }], states: ["passed"] },
-      c: { code: "int main(void) { return 0; }", tests: [{ code: "x" }], states: ["failed"] },
+      c: {
+        code: "#include <stdio.h>\nint sq(int x) { return x * x; }\nint main(void) { puts(\"program\"); return 0; }",
+        tests: [
+          { code: "int main(void) { printf(\"%d\\n\", sq(3)); return 0; }", expected: "9" },
+          { code: "int main(void) { return sq(2) == 5 ? 0 : 1; }" },
+          { code: "int extra = 1;", expected: "program" },
+        ],
+        states: ["passed", "failed", "passed"],
+      },
+      cpp: {
+        code: "#include <iostream>\nint sq(int x) { return x * x; }\nint main() { return 0; }",
+        tests: [{ code: "int main() { std::cout << sq(4) << std::endl; return 0; }", expected: "16" }],
+        states: ["passed"],
+      },
+      csharp: { code: "System.Console.WriteLine(1);", tests: [{ code: "x" }], states: ["failed"] },
     };
     for (const [language, { code, tests, states }] of Object.entries(cases)) {
       it(`${language} runs the program with each test's code`, async function () {
         this.timeout(120000);
         const widget = await mountExercise(language, { code }, `tests='${attribute(tests)}'`);
-        assert.equal(widget.codeTestsSupported, language !== "c");
+        assert.equal(widget.codeTestsSupported, language !== "csharp");
         await runTests(widget, 110000);
         assert.deepEqual(testStates(widget), states);
         const list = part(widget, ".test-list")!.textContent!;
         assert.include(list, "Test code");
         if (language === "python") assert.include(list, "two and two");
-        if (language === "c") assert.include(list, "C has no code tests.");
+        if (language === "csharp") assert.include(list, "C# has no code tests.");
       });
     }
 

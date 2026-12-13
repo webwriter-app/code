@@ -495,7 +495,7 @@ export abstract class Code extends Settings(LitElementWw, {
         return typeof this.callFunction === "function";
     }
 
-    /** Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP. */
+    /** Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++. */
     get codeTestsSupported() {
         return typeof this.languageModule.appendTest === "function";
     }

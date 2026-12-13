@@ -166,7 +166,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -981,7 +981,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -1796,7 +1796,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -2611,7 +2611,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -3430,7 +3430,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -4236,7 +4236,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -5051,7 +5051,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -5866,7 +5866,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -6681,7 +6681,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -7496,7 +7496,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -8322,7 +8322,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -9146,7 +9146,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -9961,7 +9961,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -10776,7 +10776,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -11591,7 +11591,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -12406,7 +12406,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -13226,7 +13226,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
@@ -14041,7 +14041,7 @@
             {
               "kind": "field",
               "name": "codeTestsSupported",
-              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP.",
+              "description": "Whether the cell can have code tests: Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "Code",
