@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Code (`@webwriter/code@4.2.0`)
-[License: MIT](LICENSE) · Version 4.2.0 · `npm install @webwriter/code`
+# Code (`@webwriter/code@4.3.0`)
+[License: MIT](LICENSE) · Version 4.3.0 · `npm install @webwriter/code`
 
 Write and run code in languages such as HTML, JavaScript, Python, and Rust.
 <!-- webwriter:metadata:end -->
@@ -1566,7 +1566,7 @@ Shared by `<webwriter-code-javascript>`, `<webwriter-code-html>`, `<webwriter-co
 
 | Name (Attribute Name) | Type | Description | Default |
 | :-- | :-- | :-- | :-- |
-| `tests` | `CodeTest[]` | The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{"stdin": "2 3\n", "expected": "5"}` runs the program with that standard input and compares what it prints; a function test `{"call": "add", "args": [2, 3], "returns": 5}` (JavaScript, TypeScript and Python) calls a function of the program; a code test `{"code": "assert add(2, 3) == 5"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash, PHP, C and C++) runs the program followed by its code and passes when the run ends without an error, or with `expected` when it prints that. `"hidden": true` keeps a test's details from learners, and `"name"` labels it. The widget obfuscates the value when an author opens the document; plain JSON is accepted. | `[]` |
+| `tests` | `CodeTest[]` | The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{"stdin": "2 3\n", "expected": "5"}` runs the program with that standard input and compares what it prints; a function test `{"call": "add", "args": [2, 3], "returns": 5}` (JavaScript, TypeScript and Python) calls a function of the program; a code test `{"code": "assert add(2, 3) == 5"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and PHP) runs the program followed by its code and passes when the run ends without an error, or with `expected` when it prints that. `"hidden": true` keeps a test's details from learners, and `"name"` labels it. The widget obfuscates the value when an author opens the document; plain JSON is accepted. | `[]` |
 | `solution` | `string` | The model solution of an exercise, which learners see after submitting: the program text, obfuscated when an author opens the document. Plain text and a JSON string are accepted. | `""` |
 | `disableExecution` (`disable-execution`) | `boolean` | Shows the program without Run and Clear Output buttons and never runs it, even with `autorun`; offline HTML then leaves out its runtime. Readers can still edit unlocked lines. | - |
 | `autorun` | `boolean` | Runs the program once when the cell loads, for readers too, so its output (printed text, SQL result tables or the rendered page) shows without pressing Run. | - |
