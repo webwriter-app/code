@@ -21,7 +21,6 @@ import {
     Tooltip,
     ViewPlugin,
 } from "@codemirror/view";
-import { tags } from "@lezer/highlight";
 import { indentationMarkers } from "@replit/codemirror-indentation-markers";
 import LockFillIcon from "@tabler/icons/filled/lock.svg";
 export { EditorView } from "@codemirror/view";
@@ -297,23 +296,27 @@ function createLockedLineTooltipField(getLocalizedMessage: () => string) {
     });
 }
 
-// State field for locked line tooltip
-// Replace the default 'chalky' color to be 'violet' instead
-const customHighlightStyle = HighlightStyle.define([
-    {
-        tag: [
-            tags.typeName,
-            tags.className,
-            tags.number,
-            tags.changed,
-            tags.annotation,
-            tags.modifier,
-            tags.self,
-            tags.namespace,
-        ],
-        color: color.violet,
-    },
-]);
+// Keep CodeMirror's language-specific tag groupings. The editor follows
+// the document's color scheme, including when it changes after loading.
+const syntaxColors: Record<string, [string, string]> = {
+    [color.violet]: ["#703393", "#dea5ff"],
+    [color.chalky]: ["#703393", "#dea5ff"],
+    [color.coral]: ["#962e42", "#ff9aa4"],
+    [color.malibu]: ["#005797", "#88ccff"],
+    [color.whiskey]: ["#844400", "#f7bd83"],
+    [color.ivory]: ["#314354", "#dce2ed"],
+    [color.cyan]: ["#005a65", "#7cdae8"],
+    [color.stone]: ["#485464", "#bbc6d9"],
+    [color.sage]: ["#285f18", "#ade68b"],
+    [color.invalid]: ["#a01829", "#ffabb0"],
+};
+const codeHighlightStyle = HighlightStyle.define(oneDarkHighlightStyle.specs.map(spec => {
+    const pair = syntaxColors[spec.color];
+    if (!pair) return spec;
+    const [light, dark] = pair;
+    // style-mod strips suffixes after "_" so the first declaration is the fallback.
+    return { ...spec, color: light, color_scheme: `light-dark(${light}, ${dark})` };
+}));
 
 export function setupCodeMirror(
     code: string,
@@ -329,8 +332,7 @@ export function setupCodeMirror(
                 lineLockField,
                 canLockLines.of(inEditView),
                 createLockedLineProtection(inEditView, getLocalizedMessage),
-                syntaxHighlighting(customHighlightStyle),
-                syntaxHighlighting(oneDarkHighlightStyle),
+                syntaxHighlighting(codeHighlightStyle),
                 indentationMarkers(),
                 lineNumbers(),
                 highlightActiveLineGutter(),

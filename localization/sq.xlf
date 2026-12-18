@@ -78,6 +78,70 @@
   <source>Only the first 500 rows are shown.</source>
   <target>Shfaqen vetëm 500 rreshtat e parë.</target>
 </trans-unit>
+      <trans-unit id="sf07f96bb0dbeb212">
+        <source><x id="0" equiv-text="${this.languageModule.name}"/> has no code tests.</source>
+        <target>Nuk ka teste kodi për <x id="0" equiv-text="${this.languageModule.name}"/>.</target>
+      </trans-unit>
+      <trans-unit id="sc5fcb9351a03ab2e">
+        <source>Stopped</source>
+        <target>Ndaluar</target>
+      </trans-unit>
+      <trans-unit id="sd9ad53251f2330a5">
+        <source>Stop</source>
+        <target>Ndalo</target>
+      </trans-unit>
+      <trans-unit id="sf3921de811c73dae">
+        <source>Test code</source>
+        <target>Kodi i testit</target>
+      </trans-unit>
+      <trans-unit id="s08025b36e3081194">
+        <source>Passes when</source>
+        <target>Testi kalohet kur</target>
+      </trans-unit>
+      <trans-unit id="s114a371695075bbb">
+        <source>the program and the test code run without an error</source>
+        <target>programi dhe kodi i testit ekzekutohen pa gabime</target>
+      </trans-unit>
+      <trans-unit id="s8b9d06159f89cef4">
+        <source>Test code (runs after the program)</source>
+        <target>Kodi i testit (ekzekutohet pas programit)</target>
+      </trans-unit>
+      <trans-unit id="sfb2074d2ac122596">
+        <source>The tests were stopped. Run them again.</source>
+        <target>Testet u ndalën. Ekzekutoji përsëri.</target>
+      </trans-unit>
+      <trans-unit id="s6b76fa7b42f5a855">
+        <source>Write your program or run the tests first.</source>
+        <target>Fillimisht shkruaj programin ose ekzekuto testet.</target>
+      </trans-unit>
+      <trans-unit id="s8add5404ca411f3c">
+        <source>Grading: running the tests…</source>
+        <target>Po vlerësohet. Po ekzekutohen testet…</target>
+      </trans-unit>
+      <trans-unit id="sbf9b8fc9a15c9af7">
+        <source>Not graded: the tests were stopped.</source>
+        <target>Nuk u dha notë sepse testet u ndalën.</target>
+      </trans-unit>
+      <trans-unit id="seb8c5eb988d388a5">
+        <source>Expected output (optional)</source>
+        <target>Dalja e pritur (opsionale)</target>
+      </trans-unit>
+      <trans-unit id="s23df9ff30f2f369e">
+        <source>Empty: the test passes when it runs without an error.</source>
+        <target>Nëse fusha është bosh, testi kalohet kur ekzekutohet pa gabime.</target>
+      </trans-unit>
+      <trans-unit id="sc4b7da43c50135af">
+        <source>Add code test</source>
+        <target>Shto test kodi</target>
+      </trans-unit>
+      <trans-unit id="s691b43b1b441e86d">
+        <source>The program was stopped after <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> seconds.</source>
+        <target>Programi u ndal pas <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> sekondash.</target>
+      </trans-unit>
+      <trans-unit id="s0b83763d3bca9169">
+        <source>Python restarted: names that Python cells defined are gone.</source>
+        <target>Python u rinis. Emrat e përcaktuar në qelizat e Python-it humbën.</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

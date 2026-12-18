@@ -78,6 +78,70 @@
   <source>Only the first 500 rows are shown.</source>
   <target>କେବଳ ପ୍ରଥମ 500ଟି ଧାଡ଼ି ଦେଖାଯାଉଛି।</target>
 </trans-unit>
+      <trans-unit id="sf07f96bb0dbeb212">
+        <source><x id="0" equiv-text="${this.languageModule.name}"/> has no code tests.</source>
+        <target><x id="0" equiv-text="${this.languageModule.name}"/> ପାଇଁ କୌଣସି କୋଡ୍ ପରୀକ୍ଷା ନାହିଁ।</target>
+      </trans-unit>
+      <trans-unit id="sc5fcb9351a03ab2e">
+        <source>Stopped</source>
+        <target>ବନ୍ଦ ହୋଇଛି</target>
+      </trans-unit>
+      <trans-unit id="sd9ad53251f2330a5">
+        <source>Stop</source>
+        <target>ବନ୍ଦ କରନ୍ତୁ</target>
+      </trans-unit>
+      <trans-unit id="sf3921de811c73dae">
+        <source>Test code</source>
+        <target>ପରୀକ୍ଷା କୋଡ୍</target>
+      </trans-unit>
+      <trans-unit id="s08025b36e3081194">
+        <source>Passes when</source>
+        <target>ଉତ୍ତୀର୍ଣ୍ଣ ହେବାର ସର୍ତ୍ତ</target>
+      </trans-unit>
+      <trans-unit id="s114a371695075bbb">
+        <source>the program and the test code run without an error</source>
+        <target>ପ୍ରୋଗ୍ରାମ୍ ଓ ପରୀକ୍ଷା କୋଡ୍ ବିନା ତ୍ରୁଟିରେ ଚାଲିବା ଆବଶ୍ୟକ</target>
+      </trans-unit>
+      <trans-unit id="s8b9d06159f89cef4">
+        <source>Test code (runs after the program)</source>
+        <target>ପରୀକ୍ଷା କୋଡ୍ (ପ୍ରୋଗ୍ରାମ୍ ପରେ ଚାଲେ)</target>
+      </trans-unit>
+      <trans-unit id="sfb2074d2ac122596">
+        <source>The tests were stopped. Run them again.</source>
+        <target>ପରୀକ୍ଷାଗୁଡ଼ିକ ବନ୍ଦ କରାଯାଇଛି। ପୁଣି ଚଲାନ୍ତୁ।</target>
+      </trans-unit>
+      <trans-unit id="s6b76fa7b42f5a855">
+        <source>Write your program or run the tests first.</source>
+        <target>ପ୍ରଥମେ ନିଜ ପ୍ରୋଗ୍ରାମ୍ ଲେଖନ୍ତୁ କିମ୍ବା ପରୀକ୍ଷା ଚଲାନ୍ତୁ।</target>
+      </trans-unit>
+      <trans-unit id="s8add5404ca411f3c">
+        <source>Grading: running the tests…</source>
+        <target>ମୂଲ୍ୟାୟନ ଚାଲିଛି। ପରୀକ୍ଷାଗୁଡ଼ିକ ଚାଲିଛି…</target>
+      </trans-unit>
+      <trans-unit id="sbf9b8fc9a15c9af7">
+        <source>Not graded: the tests were stopped.</source>
+        <target>ପରୀକ୍ଷା ବନ୍ଦ ହେବାରୁ ମୂଲ୍ୟାୟନ ହୋଇନାହିଁ।</target>
+      </trans-unit>
+      <trans-unit id="seb8c5eb988d388a5">
+        <source>Expected output (optional)</source>
+        <target>ଆଶା କରାଯାଉଥିବା ଫଳାଫଳ (ଇଚ୍ଛାଧୀନ)</target>
+      </trans-unit>
+      <trans-unit id="s23df9ff30f2f369e">
+        <source>Empty: the test passes when it runs without an error.</source>
+        <target>ଖାଲି ଛାଡ଼ିଲେ ପରୀକ୍ଷା ବିନା ତ୍ରୁଟିରେ ଚାଲିଲେ ସଫଳ ବୋଲି ଧରାଯିବ।</target>
+      </trans-unit>
+      <trans-unit id="sc4b7da43c50135af">
+        <source>Add code test</source>
+        <target>କୋଡ୍ ପରୀକ୍ଷା ଯୋଡ଼ନ୍ତୁ</target>
+      </trans-unit>
+      <trans-unit id="s691b43b1b441e86d">
+        <source>The program was stopped after <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> seconds.</source>
+        <target><x id="0" equiv-text="${RUN_LIMIT / 1000}"/> ସେକେଣ୍ଡ ପରେ ପ୍ରୋଗ୍ରାମ୍ ବନ୍ଦ କରାଗଲା।</target>
+      </trans-unit>
+      <trans-unit id="s0b83763d3bca9169">
+        <source>Python restarted: names that Python cells defined are gone.</source>
+        <target>Python ପୁଣି ଆରମ୍ଭ ହେଲା। Python ସେଲ୍‌ରେ ନିର୍ଦ୍ଧାରିତ ନାମଗୁଡ଼ିକ ଲିଭିଗଲା।</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

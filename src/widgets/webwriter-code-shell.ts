@@ -4,7 +4,6 @@ import { shell } from "@codemirror/legacy-modes/mode/shell";
 import { customElement } from "lit/decorators.js";
 import { TextRuntimeCode } from "../components/text-runtime-code";
 import { offlineRuntimeAssets } from "../model/runtime-assets";
-import { sourceConversions } from "../model/source-files";
 import { appendTestCode } from "../model/exercise";
 
 /**
@@ -15,8 +14,6 @@ import { appendTestCode } from "../model/exercise";
  */
 @customElement("webwriter-code-shell")
 export class WebwriterCodeShell extends TextRuntimeCode {
-    static convertFrom = sourceConversions("shell").convertFrom;
-    static convertTo = sourceConversions("shell").convertTo;
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [shellWorker]);

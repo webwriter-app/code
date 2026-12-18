@@ -22,16 +22,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -43,6 +33,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -257,9 +256,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -837,16 +836,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -858,6 +847,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -1072,9 +1070,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -1652,16 +1650,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -1673,6 +1661,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -1887,9 +1884,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -2467,16 +2464,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -2488,6 +2475,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -2702,9 +2698,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -3286,16 +3282,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -3307,6 +3293,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -3521,9 +3516,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -4103,16 +4098,247 @@
               "name": "preview"
             }
           ],
+          "superclass": {
+            "name": "Code",
+            "module": "/src/components/code-template"
+          },
+          "tagName": "webwriter-code-html",
+          "customElement": true,
+          "slots": [
+            {
+              "description": "The task text of an exercise: a `p`.",
+              "name": "prompt",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "description": "A hint that learners can open: a `webwriter-quiz-hint` from @webwriter/tasks.",
+              "name": "hint",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "description": "Feedback shown after submitting: a `webwriter-quiz-feedback` from @webwriter/tasks.",
+              "name": "feedback",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "tests",
+              "type": {
+                "text": "CodeTest[]"
+              },
+              "default": "[]",
+              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
+              "fieldName": "tests",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "solution",
+              "type": {
+                "text": "string"
+              },
+              "default": "\"\"",
+              "description": "The model solution of an exercise, which learners see after submitting: the program text, obfuscated when an\nauthor opens the document. Plain text and a JSON string are accepted.",
+              "fieldName": "solution",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "disable-execution",
+              "fieldName": "disableExecution",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the program without Run and Clear Output buttons and never runs it, even with `autorun`; offline HTML then leaves out its runtime. Readers can still edit unlocked lines.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "autorun",
+              "fieldName": "autoRun",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Runs the program once when the cell loads, for readers too, so its output (printed text, SQL result tables or the rendered page) shows without pressing Run.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "autocomplete",
+              "fieldName": "autocomplete",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The editor suggests completions while typing.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "hide-code",
+              "fieldName": "hideCode",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Readers do not see the cell at all (editor, Run button and output); authors see it dimmed.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "show-input",
+              "fieldName": "showInput",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "showexecutiontime",
+              "fieldName": "showExecutionTime",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the duration of the last run in milliseconds next to the Run button.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "hide-execution-count",
+              "fieldName": "hideExecutionCount",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The Run button reads \"Run\" instead of \"Run (n)\" with the number of runs.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "grading-method",
+              "fieldName": "gradingMethod",
+              "type": {
+                "text": "\"partial\" | \"pass-fail\" | \"self-assess\" | \"ungraded\""
+              },
+              "description": "How an exercise is scored. `partial` (default): the share of tests passed. `pass-fail`: all points only when\nevery test passes. `self-assess`: learners tick the `rubric` criteria after submitting. `ungraded`: submitted\nwithout a score. A cell is an exercise when it has tests, or with `self-assess` or `ungraded`. With\n`disable-execution`, tests cannot run and an exercise is ungraded.",
+              "default": "\"partial\"",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "points",
+              "fieldName": "points",
+              "type": {
+                "text": "number"
+              },
+              "description": "The points of an exercise (default 1). At least 0.",
+              "default": "1",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "label",
+              "fieldName": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "The title of an exercise; without it, the task number such as `#2`.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "hide-scoring",
+              "fieldName": "hideScoring",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Hides the points of an exercise; learners still see which tests passed.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "rubric",
+              "fieldName": "rubric",
+              "type": {
+                "text": "string"
+              },
+              "description": "Self-check criteria for `grading-method=\"self-assess\"`, one per line. The score is the share that learners tick.",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "compare",
+              "fieldName": "compare",
+              "type": {
+                "text": "\"trim\" | \"exact\" | \"numeric\""
+              },
+              "description": "How printed output is compared with the expected output of a test. `trim` (default): spaces at the ends of\nlines and blank lines at the start and end do not count. `exact`: only line breaks are normalized, and one\nline break at the very end does not count. `numeric`: words separated by any whitespace; numbers match within\n`tolerance`, also the numbers that function tests return.",
+              "default": "\"trim\"",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            },
+            {
+              "name": "tolerance",
+              "fieldName": "tolerance",
+              "type": {
+                "text": "number"
+              },
+              "description": "With `compare=\"numeric\"`: how far a number may be from the expected one, absolute or relative (default 0.000001). At least 0.",
+              "default": "0.000001",
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
+            }
+          ],
           "members": [
             {
               "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -4327,9 +4553,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -4582,238 +4808,6 @@
               }
             }
           ],
-          "superclass": {
-            "name": "Code",
-            "module": "/src/components/code-template"
-          },
-          "tagName": "webwriter-code-html",
-          "customElement": true,
-          "slots": [
-            {
-              "description": "The task text of an exercise: a `p`.",
-              "name": "prompt",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "description": "A hint that learners can open: a `webwriter-quiz-hint` from @webwriter/tasks.",
-              "name": "hint",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "description": "Feedback shown after submitting: a `webwriter-quiz-feedback` from @webwriter/tasks.",
-              "name": "feedback",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            }
-          ],
-          "attributes": [
-            {
-              "name": "tests",
-              "type": {
-                "text": "CodeTest[]"
-              },
-              "default": "[]",
-              "description": "The tests of an exercise, a JSON array (schemas/tests.schema.json). An output test `{\"stdin\": \"2 3\\n\",\n\"expected\": \"5\"}` runs the program with that standard input and compares what it prints; a function test\n`{\"call\": \"add\", \"args\": [2, 3], \"returns\": 5}` (JavaScript, TypeScript and Python) calls a function of the\nprogram; a code test `{\"code\": \"assert add(2, 3) == 5\"}` (Python, JavaScript, TypeScript, Lua, Scheme, Bash and\nPHP) runs the program followed by its code and passes when the run ends without an error, or with `expected`\nwhen it prints that. `\"hidden\": true` keeps a test's details from learners, and `\"name\"` labels it. The widget\nobfuscates the value when an author opens the document; plain JSON is accepted.",
-              "fieldName": "tests",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "solution",
-              "type": {
-                "text": "string"
-              },
-              "default": "\"\"",
-              "description": "The model solution of an exercise, which learners see after submitting: the program text, obfuscated when an\nauthor opens the document. Plain text and a JSON string are accepted.",
-              "fieldName": "solution",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "disable-execution",
-              "fieldName": "disableExecution",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Shows the program without Run and Clear Output buttons and never runs it, even with `autorun`; offline HTML then leaves out its runtime. Readers can still edit unlocked lines.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "autorun",
-              "fieldName": "autoRun",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Runs the program once when the cell loads, for readers too, so its output (printed text, SQL result tables or the rendered page) shows without pressing Run.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "autocomplete",
-              "fieldName": "autocomplete",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "The editor suggests completions while typing.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "hide-code",
-              "fieldName": "hideCode",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Readers do not see the cell at all (editor, Run button and output); authors see it dimmed.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "show-input",
-              "fieldName": "showInput",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "showexecutiontime",
-              "fieldName": "showExecutionTime",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Shows the duration of the last run in milliseconds next to the Run button.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "hide-execution-count",
-              "fieldName": "hideExecutionCount",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "The Run button reads \"Run\" instead of \"Run (n)\" with the number of runs.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "grading-method",
-              "fieldName": "gradingMethod",
-              "type": {
-                "text": "\"partial\" | \"pass-fail\" | \"self-assess\" | \"ungraded\""
-              },
-              "description": "How an exercise is scored. `partial` (default): the share of tests passed. `pass-fail`: all points only when\nevery test passes. `self-assess`: learners tick the `rubric` criteria after submitting. `ungraded`: submitted\nwithout a score. A cell is an exercise when it has tests, or with `self-assess` or `ungraded`. With\n`disable-execution`, tests cannot run and an exercise is ungraded.",
-              "default": "\"partial\"",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "points",
-              "fieldName": "points",
-              "type": {
-                "text": "number"
-              },
-              "description": "The points of an exercise (default 1). At least 0.",
-              "default": "1",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "label",
-              "fieldName": "label",
-              "type": {
-                "text": "string"
-              },
-              "description": "The title of an exercise; without it, the task number such as `#2`.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "hide-scoring",
-              "fieldName": "hideScoring",
-              "type": {
-                "text": "boolean"
-              },
-              "description": "Hides the points of an exercise; learners still see which tests passed.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "rubric",
-              "fieldName": "rubric",
-              "type": {
-                "text": "string"
-              },
-              "description": "Self-check criteria for `grading-method=\"self-assess\"`, one per line. The score is the share that learners tick.",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "compare",
-              "fieldName": "compare",
-              "type": {
-                "text": "\"trim\" | \"exact\" | \"numeric\""
-              },
-              "description": "How printed output is compared with the expected output of a test. `trim` (default): spaces at the ends of\nlines and blank lines at the start and end do not count. `exact`: only line breaks are normalized, and one\nline break at the very end does not count. `numeric`: words separated by any whitespace; numbers match within\n`tolerance`, also the numbers that function tests return.",
-              "default": "\"trim\"",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            },
-            {
-              "name": "tolerance",
-              "fieldName": "tolerance",
-              "type": {
-                "text": "number"
-              },
-              "description": "With `compare=\"numeric\"`: how far a number may be from the expected one, absolute or relative (default 0.000001). At least 0.",
-              "default": "0.000001",
-              "inheritedFrom": {
-                "name": "Code",
-                "module": "src/components/code-template.ts"
-              }
-            }
-          ],
           "signals": [
             {
               "name": "output",
@@ -4907,16 +4901,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -4928,6 +4912,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -5142,9 +5135,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -5722,16 +5715,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -5743,6 +5726,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -5957,9 +5949,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -6537,16 +6529,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -6558,6 +6540,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -6772,9 +6763,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -7352,16 +7343,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -7373,6 +7354,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -7587,9 +7577,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -8167,16 +8157,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -8199,6 +8179,15 @@
               "description": "Required. The query that Run answers, as Prolog text such as `grandparent(ada, Who).`; a leading `?-` and the final period are optional. Readers can change it in the Query field.",
               "attribute": "goal",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -8413,9 +8402,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -9002,16 +8991,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -9023,6 +9002,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -9237,9 +9225,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -9817,16 +9805,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -9838,6 +9816,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -10052,9 +10039,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -10632,16 +10619,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -10653,6 +10630,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -10867,9 +10853,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -11447,16 +11433,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -11468,6 +11444,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -11682,9 +11667,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -12262,16 +12247,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -12283,6 +12258,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -12497,9 +12481,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -13082,16 +13066,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -13103,6 +13077,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -13317,9 +13300,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],
@@ -13897,16 +13880,6 @@
           ],
           "members": [
             {
-              "kind": "field",
-              "name": "convertFrom",
-              "static": true
-            },
-            {
-              "kind": "field",
-              "name": "convertTo",
-              "static": true
-            },
-            {
               "kind": "method",
               "name": "offlineAssets",
               "static": true,
@@ -13918,6 +13891,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "Code",
+                "module": "src/components/code-template.ts"
+              }
             },
             {
               "kind": "field",
@@ -14132,9 +14114,9 @@
               "name": "importSource",
               "parameters": [
                 {
-                  "name": "file",
+                  "name": "[file]",
                   "type": {
-                    "text": "File"
+                    "text": "File[]"
                   }
                 }
               ],

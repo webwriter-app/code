@@ -2,7 +2,7 @@
     // Do not modify this file by hand!
     // Re-generate this file by running lit-localize
 
-    
+
     import {str} from '@lit/localize';
 
     /* eslint-disable no-irregular-whitespace */
@@ -15,14 +15,18 @@
 's06471a3c2aed9b4b': `Eingabefeld`,
 's06fde16a4491047e': `Zurückgegeben`,
 's07da69ddbc0d4c69': `Funktion`,
+'s08025b36e3081194': `Bestanden, wenn`,
 's08494ce5a2120fbb': `Übung`,
 's0ac2f44b55475b68': `Toleranz`,
 's0b355fde970b0df9': `bestanden`,
+'s0b83763d3bca9169': `Python wurde neu gestartet. Die in Python-Zellen definierten Namen sind nicht mehr verfügbar.`,
 's0dec0827c2eb0659': str`Für ${0} gibt es keine Funktionstests.`,
+'s114a371695075bbb': `das Programm und der Testcode fehlerfrei laufen`,
 's1334d2086e3a839d': `Musterlösung:`,
 's146e77012a225a95': `Gib eine Prolog-Abfrage ein.`,
 's158cfb3a43b39f69': `Das Programm wurde geändert. Führe die Tests erneut aus.`,
 's19d2c07c1effbdaf': `Teilweise richtig`,
+'s23df9ff30f2f369e': `Bei leerem Feld ist der Test bestanden, wenn er fehlerfrei läuft.`,
 's2a6361a91615fecd': `Der Test hat zu lange gedauert.`,
 's2ad1881dc4652c81': `Aufgabentext entfernen`,
 's3b5a54ced8d1a29c': `Gib einen JSON-Wert ein, etwa 5, "Text" oder [1, 2].`,
@@ -35,9 +39,10 @@
 's47c33f9004bf693c': `Aufgabentext hinzufügen`,
 's47f7722202e53f2f': `Ausgabe löschen`,
 's4f5fcf942bca6be5': `Hinweis hinzufügen`,
-'s4fbbd7cda193cc78': `Führe zuerst die Tests aus.`,
 's5f343a43e7ea9f91': `Fehler`,
 's5f40c8d75226c663': `Keine Zeilen`,
+'s691b43b1b441e86d': str`Das Programm wurde nach ${0} Sekunden angehalten.`,
+'s6b76fa7b42f5a855': `Schreibe zuerst dein Programm oder führe die Tests aus.`,
 's71ba655ef7772e6c': `Falsch`,
 's73feab3544c345b1': `Punkt`,
 's753aa5f05f4d18f3': str`Test ${0}`,
@@ -53,6 +58,8 @@
 's875c280852c2639d': `Tests laufen…`,
 's886897f2fd4edb99': `Verborgen`,
 's8a6220926df0c112': `Argumente (JSON-Liste)`,
+'s8add5404ca411f3c': `Bewertung läuft. Die Tests werden ausgeführt…`,
+'s8b9d06159f89cef4': `Testcode (läuft nach dem Programm)`,
 's8d398f2faac41867': str`${0} von ${1} Tests bestanden`,
 's8ddb82b4aa08125b': `Kriterien zur Selbstkontrolle`,
 's948bca3498023f4b': `Laufzeitumgebung wird heruntergeladen`,
@@ -76,9 +83,12 @@
 'sbab09ffc99a95306': `Erwartete Ausgabe`,
 'sbb588bb505779122': `Feedback`,
 'sbcfa63fe2fe92520': str`Verborgene Tests: ${0}, geprüft beim Abgeben`,
+'sbf9b8fc9a15c9af7': `Keine Bewertung, da die Tests abgebrochen wurden.`,
 'sc31588c2d0959d55': `Musterlösung`,
 'sc4aaffd318818f28': `Erwarteter Rückgabewert`,
+'sc4b7da43c50135af': `Codetest hinzufügen`,
 'sc4cf237d275ab7f7': `Ausgabetest hinzufügen`,
+'sc5fcb9351a03ab2e': `Angehalten`,
 'sc74b7675f65c3e23': `Abfrage`,
 'sc77f43432f2a92e5': `Nur die ersten 500 Zeilen werden angezeigt.`,
 'sca1a826088564455': `Ausgabe`,
@@ -89,6 +99,7 @@
 'sd8eae573769fbf94': `Autovervollständigung`,
 'sd902989453b92608': `Funktionstest hinzufügen`,
 'sd98791ec2fa7277c': `Feedback entfernen`,
+'sd9ad53251f2330a5': `Anhalten`,
 'sdb1595f5c742dfbb': `Eingabe`,
 'sdd02ad83d7cf88a6': `Punkte`,
 'sddaa4748444ecc76': `Code ausblenden`,
@@ -96,11 +107,14 @@
 'sdfa47b9ce9ac1889': `Aufruf`,
 'se3a0e370891f1769': `Ausführungszähler zurücksetzen`,
 'se4b03488fa012eff': `Alle Tests müssen bestehen`,
+'seb8c5eb988d388a5': `Erwartete Ausgabe (optional)`,
 'sedebb68f423543c8': str`${0}-Programme können hier keine Standardeingabe lesen, daher wird die Testeingabe nicht verwendet.`,
 'sef49aec68fd1dc66': `Name`,
+'sf07f96bb0dbeb212': str`Für ${0} sind keine Codetests verfügbar.`,
 'sf29c462255447f71': `Ausgabe vergleichen`,
 'sf344934d54179398': `Abfrageergebnis`,
+'sf3921de811c73dae': `Testcode`,
+'sfb2074d2ac122596': `Die Tests wurden abgebrochen. Führe sie erneut aus.`,
 'sfd77270c3f54f664': `Ausgabe`,
 'sfdb6809f888da282': `Leerraum am Rand ignorieren`,
     };
-  

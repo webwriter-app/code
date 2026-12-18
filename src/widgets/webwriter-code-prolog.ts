@@ -6,7 +6,6 @@ import { css, html } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { live } from "lit/directives/live.js";
 import { Code } from "../components/code-template";
-import { sourceConversions } from "../model/source-files";
 
 /**
  * Prolog cell (Tau Prolog): the program holds facts and rules, and Run answers the query in `goal`. Each solution is listed with its variable bindings (up to 100), or `false.` when there is none. The `lists` library is loaded. Text that the program writes, such as with `write/1`, appears before the answers.
@@ -16,14 +15,14 @@ import { sourceConversions } from "../model/source-files";
  */
 @customElement("webwriter-code-prolog")
 export class WebwriterCodeProlog extends Code {
-    static convertFrom = sourceConversions("prolog").convertFrom;
-    static convertTo = sourceConversions("prolog").convertTo;
 
     static styles = [
         Code.styles,
         css`
             label {
-                flex: 1 0 100%;
+                flex: 1 1 100%;
+                min-inline-size: 0;
+                overflow-wrap: anywhere;
                 display: flex;
                 align-items: center;
                 gap: var(--sl-spacing-x-small);

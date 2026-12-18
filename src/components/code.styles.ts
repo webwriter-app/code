@@ -46,6 +46,28 @@ export const style = css`
     }
 
     /* --- Editor --- */
+    .editor .cm-editor {
+        background-color: white;
+        background-color: light-dark(white, #21252b);
+        color: #24292f;
+        color: light-dark(#24292f, #f1f3f5);
+    }
+
+    .editor .cm-editor .cm-gutters {
+        background-color: #f5f5f5;
+        background-color: light-dark(#f5f5f5, #262c33);
+        color: #485464;
+        color: light-dark(#485464, #c0cbda);
+    }
+
+    .editor .cm-editor .cm-activeLine,
+    .editor .cm-editor .cm-activeLineGutter {
+        background-color: light-dark(#f1faff, #303945);
+    }
+
+    .editor .cm-content { caret-color: currentColor; }
+    .editor .cm-editor .cm-cursor { border-inline-start-color: currentColor; }
+
     .cm-lock-gutter .cm-gutterElement {
         display: flex;
         flex-direction: row;
@@ -89,11 +111,9 @@ export const style = css`
     }
 
     .cm-locked-line {
-        color: #808080;
-    }
-
-    .cm-locked-line * {
-        opacity: 0.5;
+        border-inline-start: 3px solid currentColor;
+        background-color: #edf0f3;
+        background-color: light-dark(#edf0f3, #313845);
     }
 
     .cm-locked-line-tooltip {
@@ -131,7 +151,7 @@ export const style = css`
 
     .run-note {
         font-size: var(--sl-font-size-small);
-        color: var(--sl-color-neutral-600);
+        color: inherit;
     }
 
     .runtime-spinner {
@@ -189,7 +209,7 @@ export const style = css`
         text-transform: uppercase;
         font-weight: 600;
         font-size: var(--sl-font-size-x-small);
-        color: var(--sl-color-neutral-600);
+        color: inherit;
     }
 
     :host([hideExecutionTime]) .executionTime {
@@ -229,7 +249,7 @@ export const style = css`
     }
 
     .executionTime {
-        color: var(--sl-color-neutral-500);
+        color: inherit;
         font-size: var(--sl-font-size-medium);
     }
 

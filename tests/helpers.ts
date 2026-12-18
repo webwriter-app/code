@@ -1,3 +1,5 @@
+// Checks & Tests loads only the test entry stylesheet. The widgets are imported on demand.
+import "@webwriter/lit/shoelace.css";
 import { assert } from "chai";
 
 export interface CodeWidget extends HTMLElement {
@@ -5,8 +7,6 @@ export interface CodeWidget extends HTMLElement {
   lockedLines: number[];
   updateComplete: Promise<boolean>;
   options: Record<string, any>;
-  actions: Record<string, any>;
-  optionGroups: Record<string, any>;
   [property: string]: any;
 }
 

@@ -1,7 +1,8 @@
 import { javascriptWorker, typescriptWorker } from "../model/javascript/javascript-assets";
 import { runInWorker } from "../model/run-worker";
 import type { LanguageSupport } from "@codemirror/language";
-import { html, TemplateResult } from "lit";
+import { html, TemplateResult, type CSSResultGroup } from "lit";
+import { jsTemplateStyle } from "./code-js.styles";
 import CaretDownIcon from "@tabler/icons/filled/caret-down.svg";
 import CaretRightIcon from "@tabler/icons/filled/caret-right.svg";
 import ErrorIcon from "@tabler/icons/filled/alert-circle.svg";
@@ -25,6 +26,8 @@ const TEST_TIMEOUT = 10_000;
 type IsolatedRun = { output: string; value?: string; error?: string };
 
 export abstract class CodeJsTemplate extends Code {
+    static styles: CSSResultGroup = [Code.styles, jsTemplateStyle];
+
     private worker: Worker | null = null;
 
     private readonly transpile: boolean;

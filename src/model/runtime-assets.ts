@@ -1,3 +1,5 @@
+import { assetURL } from "@webwriter/widget";
+
 export type RuntimeAsset = { path: string; mimeType: string; gunzip?: true; bytes?: number };
 
 export const gzipAsset = (path: string, mimeType: string): RuntimeAsset => ({
@@ -8,22 +10,6 @@ export const gzipAsset = (path: string, mimeType: string): RuntimeAsset => ({
 export const scriptAsset = (name: string) => gzipAsset(name + ".js", "text/javascript");
 
 const originalEntriesAttribute = "data-webwriter-original-package-entries";
-const offlineAssetManifests = new WeakMap<Element, Record<string, string>>();
-
-// The editor's assetURL helper is not published in @webwriter/widget 1.0.0.
-// Read the same exported asset manifest until a package with the helper ships.
-function assetURL(url: string, owner: Document): string {
-    const manifest = owner.head?.querySelector('script#webwriter-offline-assets[type="application/json"]');
-    if (!manifest) return url;
-    let assets = offlineAssetManifests.get(manifest);
-    if (!assets) {
-        assets = JSON.parse(manifest.textContent ?? "{}") as Record<string, string>;
-        offlineAssetManifests.set(manifest, assets);
-    }
-    const embedded = assets[url];
-    if (!embedded?.startsWith("data:")) throw new Error(`Asset is unavailable in Offline HTML: ${url}`);
-    return embedded;
-}
 
 function publishedAssetURL(path: string, owner: Document): string {
     if (/^https?:/.test(path)) return path;

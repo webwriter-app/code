@@ -145,8 +145,8 @@ describe("code exercises", function () {
       run(widget);
       await waitForOutput(widget, "plain");
       assert.equal(widget.outerHTML, before);
-      assert.equal(widget.signals.score.get(), 0);
-      assert.isFalse(widget.signals.complete.get());
+      assert.equal(widget.signals.score.signal.get(), 0);
+      assert.isFalse(widget.signals.complete.signal.get());
     });
   });
 
@@ -238,14 +238,14 @@ describe("code exercises", function () {
       await until(() => part(widget, ".result")?.dataset.state !== "grading", "result", 60000);
       assert.equal(part(widget, ".result")!.dataset.state, "correct");
       assert.include(part(widget, ".result")!.textContent!, "2 of 2");
-      assert.equal(widget.signals.score.get(), 1);
-      assert.isTrue(widget.signals.complete.get());
+      assert.equal(widget.signals.score.signal.get(), 1);
+      assert.isTrue(widget.signals.complete.signal.get());
       assert.include(part(widget, ".solution")!.textContent!, "print(a + b)");
       assert.match(part(widget, ".hidden-tests")!.textContent!, /Hidden tests: 1 of 1 passed/);
       assert.isNotNull(part(widget, ".cm-content[aria-readonly=true]"), "locked after submitting");
       part(widget, ".retry")!.click();
       await until(() => !part(widget, ".result"), "reset feedback");
-      assert.isFalse(widget.signals.complete.get());
+      assert.isFalse(widget.signals.complete.signal.get());
       assert.include(widget.code, "print(a + b)", "Try again keeps the program");
     });
 
@@ -254,13 +254,13 @@ describe("code exercises", function () {
       part(partial, ".check")!.click();
       await until(() => part(partial, ".result")?.dataset.state !== "grading" && part(partial, ".result"), "result", 60000);
       assert.equal(part(partial, ".result")!.dataset.state, "partial");
-      assert.closeTo(partial.signals.score.get(), 1 / 3, 1e-9);
+      assert.closeTo(partial.signals.score.signal.get(), 1 / 3, 1e-9);
       partial.remove();
       const passFail = await pythonExercise("print(5)", 'grading-method="pass-fail"');
       part(passFail, ".check")!.click();
       await until(() => part(passFail, ".result")?.dataset.state !== "grading" && part(passFail, ".result"), "result", 60000);
       assert.equal(part(passFail, ".result")!.dataset.state, "incorrect");
-      assert.equal(passFail.signals.score.get(), 0);
+      assert.equal(passFail.signals.score.signal.get(), 0);
     });
 
     it("count in Task Results through the shared task registry", async function () {
@@ -308,8 +308,8 @@ describe("code exercises", function () {
         assert.equal(part(widget, ".result")!.dataset.state, "grading");
         await until(() => results.updates.length, "reported score", 60000);
         assert.deepEqual(results.updates, [[widget, 1]]);
-        assert.equal(widget.signals.score.get(), 1);
-        assert.isTrue(widget.signals.complete.get());
+        assert.equal(widget.signals.score.signal.get(), 1);
+        assert.isTrue(widget.signals.complete.signal.get());
         await until(() => part(widget, ".result")?.dataset.state === "correct", "result");
         await until(() => part(widget, ".solution"), "model solution after detailed feedback");
       } finally {
@@ -332,7 +332,7 @@ describe("code exercises", function () {
         widget.resetFeedback();
         await until(() => !part(widget, ".stop-tests") && !part(widget, ".result"), "cancelled grading");
         assert.deepEqual(results.updates, [], "no score for a cancelled run");
-        assert.isFalse(widget.signals.complete.get());
+        assert.isFalse(widget.signals.complete.signal.get());
       } finally {
         results.remove();
       }
@@ -357,7 +357,7 @@ describe("code exercises", function () {
       const boxes = widget.shadowRoot!.querySelectorAll<HTMLInputElement>(".rubric-checklist input");
       boxes[0].click();
       await until(() => part(widget, ".result"), "self-assessment result");
-      assert.equal(widget.signals.score.get(), 0.5);
+      assert.equal(widget.signals.score.signal.get(), 0.5);
       widget.remove();
       const disabled = await mountExercise("python", { code: "print(1)" }, `disable-execution tests='${attribute([{ expected: "1" }])}'`);
       assert.isUndefined(disabled.checkAnswer);
@@ -486,7 +486,17 @@ describe("code exercises", function () {
         const list = part(widget, ".test-list")!.textContent!;
         assert.include(list, "Test code");
         if (language === "python") assert.include(list, "two and two");
-        if (language === "csharp") assert.include(list, "C# has no code tests.");
+        if (language === "csharp") {
+          assert.include(list, "C# has no code tests.");
+          widget.lang = "de";
+          const message = "Für C# sind keine Codetests verfügbar.";
+          await until(() => part(widget, ".test-list")?.textContent?.includes("Testcode"), "German test labels");
+          part(widget, ".test-button")!.click();
+          await until(() => part(widget, ".test-list")?.textContent?.includes(message), "German test result");
+          widget.setAttribute("contenteditable", "");
+          await until(() => part(widget, ".test-code"), "exercise editor");
+          assert.include(widget.shadowRoot!.textContent!, message, "German author guidance");
+        }
       });
     }
 

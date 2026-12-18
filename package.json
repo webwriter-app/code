@@ -1,6 +1,6 @@
 {
   "name": "@webwriter/code",
-  "version": "4.3.0",
+  "version": "4.4.0",
   "description": "Write and run code in languages such as HTML, JavaScript, Python, and Rust.",
   "repository": "https://github.com/webwriter-app/code",
   "keywords": [
@@ -13,7 +13,6 @@
     "isced2011-6",
     "iscedf2013-0613",
     "widget-editable",
-    "widget-has-content",
     "widget-allows-pointer-input",
     "widget-allows-keyboard-input",
     "widget-allows-touch-input",
@@ -23,9 +22,6 @@
     "widget-themeable",
     "widget-printable",
     "widget-stateful",
-    "widget-configurable",
-    "widget-reactive",
-    "widget-testable",
     "widget-supports-dynamic-loading",
     "widget-supports-shared-dependencies",
     "widget-standalone",
@@ -187,7 +183,7 @@
     "prepublishOnly": "node scripts/build-runtimes.mjs && npx @webwriter/build --shared-dependencies",
     "dev": "node scripts/build-runtimes.mjs --watch",
     "localize": "lit-localize extract && npx @webwriter/build localize && lit-localize build",
-    "postinstall": "patch-package"
+    "prepare": "patch-package"
   },
   "dependencies": {
     "@codemirror/autocomplete": ">=6.20.4 <7.0.0-0",
@@ -212,8 +208,8 @@
     "@replit/codemirror-indentation-markers": ">=6.5.3 <7.0.0-0",
     "@shoelace-style/shoelace": "^2.20.1",
     "@tabler/icons": "^3.53.0",
-    "@webwriter/lit": "^3.4.0",
-    "@webwriter/widget": "^1.6.0",
+    "@webwriter/lit": "^4.0.0",
+    "@webwriter/widget": "^2.0.0",
     "biwascheme": "0.8.3",
     "codemirror-lang-prolog": "^0.1.0",
     "lit": ">=3.3.3 <4.0.0-0",
@@ -233,7 +229,7 @@
     "@types/chai": "^5.2.3",
     "@types/mocha": "^10.0.10",
     "@types/sql.js": "^1.16.1",
-    "@webwriter/build": "^1.15.0",
+    "@webwriter/build": "^2.0.0",
     "browsercc": "0.1.1",
     "chai": "^6.3.0",
     "esbuild": "0.28.2",

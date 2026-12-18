@@ -78,6 +78,70 @@
   <source>Only the first 500 rows are shown.</source>
   <target>Kaliya 500 ee saf ee ugu horreeya ayaa la muujiyaa.</target>
 </trans-unit>
+      <trans-unit id="sf07f96bb0dbeb212">
+        <source><x id="0" equiv-text="${this.languageModule.name}"/> has no code tests.</source>
+        <target><x id="0" equiv-text="${this.languageModule.name}"/> ma laha tijaabooyin kood.</target>
+      </trans-unit>
+      <trans-unit id="sc5fcb9351a03ab2e">
+        <source>Stopped</source>
+        <target>Waa la joojiyey</target>
+      </trans-unit>
+      <trans-unit id="sd9ad53251f2330a5">
+        <source>Stop</source>
+        <target>Jooji</target>
+      </trans-unit>
+      <trans-unit id="sf3921de811c73dae">
+        <source>Test code</source>
+        <target>Koodka tijaabada</target>
+      </trans-unit>
+      <trans-unit id="s08025b36e3081194">
+        <source>Passes when</source>
+        <target>Wuu gudbaa marka</target>
+      </trans-unit>
+      <trans-unit id="s114a371695075bbb">
+        <source>the program and the test code run without an error</source>
+        <target>barnaamijka iyo koodka tijaabadu ay u shaqeeyaan qalad la'aan</target>
+      </trans-unit>
+      <trans-unit id="s8b9d06159f89cef4">
+        <source>Test code (runs after the program)</source>
+        <target>Koodka tijaabada (wuxuu socdaa barnaamijka ka dib)</target>
+      </trans-unit>
+      <trans-unit id="sfb2074d2ac122596">
+        <source>The tests were stopped. Run them again.</source>
+        <target>Tijaabooyinka waa la joojiyey. Mar kale socodsii.</target>
+      </trans-unit>
+      <trans-unit id="s6b76fa7b42f5a855">
+        <source>Write your program or run the tests first.</source>
+        <target>Marka hore qor barnaamijkaaga ama socodsii tijaabooyinka.</target>
+      </trans-unit>
+      <trans-unit id="s8add5404ca411f3c">
+        <source>Grading: running the tests…</source>
+        <target>Qiimayn baa socota. Tijaabooyinka ayaa socda…</target>
+      </trans-unit>
+      <trans-unit id="sbf9b8fc9a15c9af7">
+        <source>Not graded: the tests were stopped.</source>
+        <target>Lama qiimayn waayo tijaabooyinka waa la joojiyey.</target>
+      </trans-unit>
+      <trans-unit id="seb8c5eb988d388a5">
+        <source>Expected output (optional)</source>
+        <target>Natiijada la filayo (ikhtiyaari)</target>
+      </trans-unit>
+      <trans-unit id="s23df9ff30f2f369e">
+        <source>Empty: the test passes when it runs without an error.</source>
+        <target>Haddii la banneeyo, tijaabadu way gudubtaa marka ay u shaqayso qalad la'aan.</target>
+      </trans-unit>
+      <trans-unit id="sc4b7da43c50135af">
+        <source>Add code test</source>
+        <target>Ku dar tijaabo kood</target>
+      </trans-unit>
+      <trans-unit id="s691b43b1b441e86d">
+        <source>The program was stopped after <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> seconds.</source>
+        <target>Barnaamijka waa la joojiyey <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> ilbiriqsi ka dib.</target>
+      </trans-unit>
+      <trans-unit id="s0b83763d3bca9169">
+        <source>Python restarted: names that Python cells defined are gone.</source>
+        <target>Python dib ayaa loo bilaabay. Magacyadii lagu qeexay unugyada Python waa la tirtiray.</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

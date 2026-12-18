@@ -78,6 +78,70 @@
   <source>Only the first 500 rows are shown.</source>
   <target>માત્ર પહેલી 500 હરોળ દેખાય છે.</target>
 </trans-unit>
+      <trans-unit id="sf07f96bb0dbeb212">
+        <source><x id="0" equiv-text="${this.languageModule.name}"/> has no code tests.</source>
+        <target><x id="0" equiv-text="${this.languageModule.name}"/> માટે કોડની કોઈ કસોટી નથી.</target>
+      </trans-unit>
+      <trans-unit id="sc5fcb9351a03ab2e">
+        <source>Stopped</source>
+        <target>અટકાવ્યું</target>
+      </trans-unit>
+      <trans-unit id="sd9ad53251f2330a5">
+        <source>Stop</source>
+        <target>અટકાવો</target>
+      </trans-unit>
+      <trans-unit id="sf3921de811c73dae">
+        <source>Test code</source>
+        <target>કસોટીનો કોડ</target>
+      </trans-unit>
+      <trans-unit id="s08025b36e3081194">
+        <source>Passes when</source>
+        <target>સફળ થવાની શરત</target>
+      </trans-unit>
+      <trans-unit id="s114a371695075bbb">
+        <source>the program and the test code run without an error</source>
+        <target>પ્રોગ્રામ અને કસોટીનો કોડ ભૂલ વિના ચાલે</target>
+      </trans-unit>
+      <trans-unit id="s8b9d06159f89cef4">
+        <source>Test code (runs after the program)</source>
+        <target>કસોટીનો કોડ (પ્રોગ્રામ પછી ચાલે છે)</target>
+      </trans-unit>
+      <trans-unit id="sfb2074d2ac122596">
+        <source>The tests were stopped. Run them again.</source>
+        <target>કસોટીઓ અટકાવી દીધી છે. ફરી ચલાવો.</target>
+      </trans-unit>
+      <trans-unit id="s6b76fa7b42f5a855">
+        <source>Write your program or run the tests first.</source>
+        <target>પહેલાં તમારો પ્રોગ્રામ લખો અથવા કસોટીઓ ચલાવો.</target>
+      </trans-unit>
+      <trans-unit id="s8add5404ca411f3c">
+        <source>Grading: running the tests…</source>
+        <target>મૂલ્યાંકન થઈ રહ્યું છે. કસોટીઓ ચાલી રહી છે…</target>
+      </trans-unit>
+      <trans-unit id="sbf9b8fc9a15c9af7">
+        <source>Not graded: the tests were stopped.</source>
+        <target>કસોટીઓ અટકાવી હોવાથી મૂલ્યાંકન થયું નથી.</target>
+      </trans-unit>
+      <trans-unit id="seb8c5eb988d388a5">
+        <source>Expected output (optional)</source>
+        <target>અપેક્ષિત આઉટપુટ (વૈકલ્પિક)</target>
+      </trans-unit>
+      <trans-unit id="s23df9ff30f2f369e">
+        <source>Empty: the test passes when it runs without an error.</source>
+        <target>ખાલી રાખશો તો કસોટી ભૂલ વિના ચાલે ત્યારે સફળ ગણાશે.</target>
+      </trans-unit>
+      <trans-unit id="sc4b7da43c50135af">
+        <source>Add code test</source>
+        <target>કોડની કસોટી ઉમેરો</target>
+      </trans-unit>
+      <trans-unit id="s691b43b1b441e86d">
+        <source>The program was stopped after <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> seconds.</source>
+        <target>પ્રોગ્રામ <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> સેકન્ડ પછી અટકાવવામાં આવ્યો.</target>
+      </trans-unit>
+      <trans-unit id="s0b83763d3bca9169">
+        <source>Python restarted: names that Python cells defined are gone.</source>
+        <target>Python ફરી શરૂ થયું. Python સેલમાં વ્યાખ્યાયિત નામો દૂર થઈ ગયાં છે.</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

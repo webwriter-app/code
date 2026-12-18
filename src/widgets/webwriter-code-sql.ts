@@ -8,7 +8,6 @@ import type { PropertyValues } from "lit";
 import { customElement } from "lit/decorators.js";
 import { Code } from "../components/code-template";
 import type { SqlTable } from "../model/sql/sql-runtime";
-import { sourceConversions } from "../model/source-files";
 
 /**
  * SQLite cell (sql.js) for practising SQL: every Run starts with an empty in-memory database, so the program must create and fill its tables before it queries them. Each statement that returns rows, such as `SELECT`, gets its own result table with up to 500 rows. `NULL` values are shown as `NULL` and blobs as hexadecimal `X'…'` literals.
@@ -18,8 +17,6 @@ import { sourceConversions } from "../model/source-files";
  */
 @customElement("webwriter-code-sql")
 export class WebwriterCodeSql extends Code {
-    static convertFrom = sourceConversions("sql").convertFrom;
-    static convertTo = sourceConversions("sql").convertTo;
 
     static styles = [
         Code.styles,
@@ -91,17 +88,20 @@ export class WebwriterCodeSql extends Code {
         `,
     ];
 
-    static signals = {
-        ...Code.signals,
-        /** The first result table of the last run as `{columns, rows}` with string cells (`NULL` as "NULL"), or null when no statement is a query. */
-        table: { shape: "table", label: "Result table" },
-    };
+    override get signals() {
+        return {
+            ...super.signals,
+            /** The first result table of the last run as `{columns, rows}` with string cells (`NULL` as "NULL"), or null when no statement is a query. */
+            table: { signal: this.#result, shape: "table", label: "Result table" },
+        };
+    }
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [sqlWorker, sqlWasm]);
     }
 
     #table = signal<{ columns: string[]; rows: string[][] } | null>(null);
+    #result = computed(() => this.#table.get());
 
     constructor() {
         super({
@@ -110,7 +110,6 @@ export class WebwriterCodeSql extends Code {
             execute,
             input: false,
         });
-        this.signals = { ...this.signals, table: computed(() => this.#table.get()) };
     }
 
     protected willUpdate(changed: PropertyValues) {

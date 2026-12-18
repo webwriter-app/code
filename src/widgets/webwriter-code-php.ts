@@ -3,7 +3,6 @@ import { php } from "@codemirror/lang-php";
 import { customElement } from "lit/decorators.js";
 import { TextRuntimeCode } from "../components/text-runtime-code";
 import { offlineRuntimeAssets } from "../model/runtime-assets";
-import { sourceConversions } from "../model/source-files";
 import { appendPhpTest } from "../model/php/php-tests";
 
 /**
@@ -14,8 +13,6 @@ import { appendPhpTest } from "../model/php/php-tests";
  */
 @customElement("webwriter-code-php")
 export class WebwriterCodePhp extends TextRuntimeCode {
-    static convertFrom = sourceConversions("php").convertFrom;
-    static convertTo = sourceConversions("php").convertTo;
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [phpWorker, ...phpAssets]);

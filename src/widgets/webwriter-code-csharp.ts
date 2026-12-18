@@ -4,7 +4,6 @@ import { csharp } from "@codemirror/legacy-modes/mode/clike";
 import { customElement } from "lit/decorators.js";
 import { TextRuntimeCode } from "../components/text-runtime-code";
 import { offlineRuntimeAssets } from "../model/runtime-assets";
-import { sourceConversions } from "../model/source-files";
 
 /**
  * Runnable C# cell (Roslyn and .NET 10 in the browser): top-level statements work, such as `Console.WriteLine("Hello");`, and `Console` output is shown. A returned exit code is ignored, so it does not set `failed`.
@@ -14,8 +13,6 @@ import { sourceConversions } from "../model/source-files";
  */
 @customElement("webwriter-code-csharp")
 export class WebwriterCodeCsharp extends TextRuntimeCode {
-    static convertFrom = sourceConversions("csharp").convertFrom;
-    static convertTo = sourceConversions("csharp").convertTo;
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [csharpWorker, ...csharpAssets]);
