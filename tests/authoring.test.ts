@@ -109,7 +109,7 @@ describe("authored code widget", function () {
       await waitForLabel(js, "Run (1)");
       assert.isNull(js.getAttribute("executioncount"));
 
-      const hideAttribute = js.options.hideExecutionCount.attribute;
+      const hideAttribute = js.options.results.controls.hideExecutionCount.attribute;
       assert.equal(hideAttribute, "hide-execution-count");
       js.setAttribute(hideAttribute, "");
       await waitForLabel(js, "Run");
@@ -127,6 +127,9 @@ describe("authored code widget", function () {
         })}</script></webwriter-code-prolog>`,
       );
       const query = await until(() => part<HTMLInputElement>(prolog, "input"), "query input");
+      prolog.style.inlineSize = "300px";
+      query.style.fontSize = "22px";
+      assert.isAtMost(query.getBoundingClientRect().right, prolog.getBoundingClientRect().right, "query fits at large type sizes");
       const enter = () => query.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
       const fill = (value: string) => {
         query.value = value;

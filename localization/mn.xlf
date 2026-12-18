@@ -78,6 +78,70 @@
   <source>Only the first 500 rows are shown.</source>
   <target>Зөвхөн эхний 500 мөрийг харуулна.</target>
 </trans-unit>
+      <trans-unit id="sf07f96bb0dbeb212">
+        <source><x id="0" equiv-text="${this.languageModule.name}"/> has no code tests.</source>
+        <target><x id="0" equiv-text="${this.languageModule.name}"/> хэлний кодын тест байхгүй.</target>
+      </trans-unit>
+      <trans-unit id="sc5fcb9351a03ab2e">
+        <source>Stopped</source>
+        <target>Зогсоосон</target>
+      </trans-unit>
+      <trans-unit id="sd9ad53251f2330a5">
+        <source>Stop</source>
+        <target>Зогсоох</target>
+      </trans-unit>
+      <trans-unit id="sf3921de811c73dae">
+        <source>Test code</source>
+        <target>Тестийн код</target>
+      </trans-unit>
+      <trans-unit id="s08025b36e3081194">
+        <source>Passes when</source>
+        <target>Тэнцэх нөхцөл</target>
+      </trans-unit>
+      <trans-unit id="s114a371695075bbb">
+        <source>the program and the test code run without an error</source>
+        <target>програм болон тестийн код алдаагүй ажиллах</target>
+      </trans-unit>
+      <trans-unit id="s8b9d06159f89cef4">
+        <source>Test code (runs after the program)</source>
+        <target>Тестийн код (програмын дараа ажиллана)</target>
+      </trans-unit>
+      <trans-unit id="sfb2074d2ac122596">
+        <source>The tests were stopped. Run them again.</source>
+        <target>Тестүүдийг зогсоосон. Дахин ажиллуулна уу.</target>
+      </trans-unit>
+      <trans-unit id="s6b76fa7b42f5a855">
+        <source>Write your program or run the tests first.</source>
+        <target>Эхлээд програмаа бичих эсвэл тестүүдийг ажиллуулна уу.</target>
+      </trans-unit>
+      <trans-unit id="s8add5404ca411f3c">
+        <source>Grading: running the tests…</source>
+        <target>Дүгнэж байна. Тестүүдийг ажиллуулж байна…</target>
+      </trans-unit>
+      <trans-unit id="sbf9b8fc9a15c9af7">
+        <source>Not graded: the tests were stopped.</source>
+        <target>Тестүүдийг зогсоосон тул дүгнээгүй.</target>
+      </trans-unit>
+      <trans-unit id="seb8c5eb988d388a5">
+        <source>Expected output (optional)</source>
+        <target>Хүлээгдэж буй гаралт (заавал биш)</target>
+      </trans-unit>
+      <trans-unit id="s23df9ff30f2f369e">
+        <source>Empty: the test passes when it runs without an error.</source>
+        <target>Хоосон орхивол тест алдаагүй ажиллахад тэнцэнэ.</target>
+      </trans-unit>
+      <trans-unit id="sc4b7da43c50135af">
+        <source>Add code test</source>
+        <target>Кодын тест нэмэх</target>
+      </trans-unit>
+      <trans-unit id="s691b43b1b441e86d">
+        <source>The program was stopped after <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> seconds.</source>
+        <target>Програмыг <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> секундын дараа зогсоосон.</target>
+      </trans-unit>
+      <trans-unit id="s0b83763d3bca9169">
+        <source>Python restarted: names that Python cells defined are gone.</source>
+        <target>Python дахин эхэллээ. Python нүдэнд тодорхойлсон нэрүүд устлаа.</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>

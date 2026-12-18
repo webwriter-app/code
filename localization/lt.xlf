@@ -88,6 +88,70 @@
   <source>Only the first 500 rows are shown.</source>
   <target>Rodomos tik pirmosios 500 eilučių.</target>
 </trans-unit>
+      <trans-unit id="sf07f96bb0dbeb212">
+        <source><x id="0" equiv-text="${this.languageModule.name}"/> has no code tests.</source>
+        <target>Kalbai <x id="0" equiv-text="${this.languageModule.name}"/> nėra kodo testų.</target>
+      </trans-unit>
+      <trans-unit id="sc5fcb9351a03ab2e">
+        <source>Stopped</source>
+        <target>Sustabdyta</target>
+      </trans-unit>
+      <trans-unit id="sd9ad53251f2330a5">
+        <source>Stop</source>
+        <target>Stabdyti</target>
+      </trans-unit>
+      <trans-unit id="sf3921de811c73dae">
+        <source>Test code</source>
+        <target>Testo kodas</target>
+      </trans-unit>
+      <trans-unit id="s08025b36e3081194">
+        <source>Passes when</source>
+        <target>Testas išlaikytas, jei</target>
+      </trans-unit>
+      <trans-unit id="s114a371695075bbb">
+        <source>the program and the test code run without an error</source>
+        <target>programa ir testo kodas įvykdomi be klaidų</target>
+      </trans-unit>
+      <trans-unit id="s8b9d06159f89cef4">
+        <source>Test code (runs after the program)</source>
+        <target>Testo kodas (vykdomas po programos)</target>
+      </trans-unit>
+      <trans-unit id="sfb2074d2ac122596">
+        <source>The tests were stopped. Run them again.</source>
+        <target>Testai sustabdyti. Paleisk juos dar kartą.</target>
+      </trans-unit>
+      <trans-unit id="s6b76fa7b42f5a855">
+        <source>Write your program or run the tests first.</source>
+        <target>Pirmiausia parašyk programą arba paleisk testus.</target>
+      </trans-unit>
+      <trans-unit id="s8add5404ca411f3c">
+        <source>Grading: running the tests…</source>
+        <target>Vertinama. Vykdomi testai…</target>
+      </trans-unit>
+      <trans-unit id="sbf9b8fc9a15c9af7">
+        <source>Not graded: the tests were stopped.</source>
+        <target>Neįvertinta, nes testai buvo sustabdyti.</target>
+      </trans-unit>
+      <trans-unit id="seb8c5eb988d388a5">
+        <source>Expected output (optional)</source>
+        <target>Laukiama išvestis (nebūtina)</target>
+      </trans-unit>
+      <trans-unit id="s23df9ff30f2f369e">
+        <source>Empty: the test passes when it runs without an error.</source>
+        <target>Jei laukas tuščias, testas išlaikomas įvykdžius jį be klaidų.</target>
+      </trans-unit>
+      <trans-unit id="sc4b7da43c50135af">
+        <source>Add code test</source>
+        <target>Pridėti kodo testą</target>
+      </trans-unit>
+      <trans-unit id="s691b43b1b441e86d">
+        <source>The program was stopped after <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> seconds.</source>
+        <target>Programa sustabdyta po <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> sekundžių.</target>
+      </trans-unit>
+      <trans-unit id="s0b83763d3bca9169">
+        <source>Python restarted: names that Python cells defined are gone.</source>
+        <target>Python paleistas iš naujo. Python langeliuose apibrėžtų vardų nebeliko.</target>
+      </trans-unit>
 </body>
   </file>
 </xliff>

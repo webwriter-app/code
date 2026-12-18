@@ -24,12 +24,12 @@ export const exerciseStyle = css`
         align-items: center;
         gap: var(--sl-spacing-2x-small);
         font-size: var(--sl-font-size-small);
-        color: var(--sl-color-neutral-700);
+        color: inherit;
     }
 
     .task-header .title {
         font-weight: 600;
-        color: var(--sl-color-neutral-900);
+        color: inherit;
     }
 
     .badge {
@@ -39,16 +39,25 @@ export const exerciseStyle = css`
         padding: 0 var(--sl-spacing-x-small);
         border-radius: var(--sl-border-radius-pill);
         background: var(--sl-color-neutral-100);
+        background: light-dark(var(--sl-color-neutral-100), #303945);
         font-size: var(--sl-font-size-x-small);
     }
 
     .badge.warning,
     .unanswered {
         color: var(--sl-color-warning-800);
+        color: light-dark(var(--sl-color-warning-800), #ffd787);
     }
 
     .prompt ::slotted(p) {
         margin: 0;
+    }
+
+    .hint summary,
+    .solution summary,
+    .exercise-editor > summary {
+        min-block-size: max(24px, 1.75rem);
+        line-height: max(24px, 1.75rem);
     }
 
     .hint summary {
@@ -68,7 +77,7 @@ export const exerciseStyle = css`
         display: block;
         font-size: var(--sl-font-size-x-small);
         font-weight: 600;
-        color: var(--sl-color-neutral-600);
+        color: inherit;
     }
 
     .stdin-field {
@@ -133,7 +142,7 @@ export const exerciseStyle = css`
         display: flex;
         align-items: center;
         gap: var(--sl-spacing-2x-small);
-        min-block-size: 1.75rem;
+        min-block-size: max(24px, 1.75rem);
         cursor: pointer;
         font-size: var(--sl-font-size-small);
     }
@@ -164,7 +173,7 @@ export const exerciseStyle = css`
     .test-text-label {
         display: block;
         font-size: var(--sl-font-size-x-small);
-        color: var(--sl-color-neutral-600);
+        color: inherit;
     }
 
     .test-text pre,
@@ -172,6 +181,7 @@ export const exerciseStyle = css`
         margin: 0;
         padding: var(--sl-spacing-2x-small);
         background: var(--sl-color-neutral-50);
+        background: light-dark(var(--sl-color-neutral-50), #21252b);
         border-radius: var(--sl-border-radius-small);
         font-family: var(--sl-font-mono);
         font-size: var(--sl-font-size-small);
@@ -181,7 +191,7 @@ export const exerciseStyle = css`
 
     .test-text mark {
         background: var(--sl-color-warning-200);
-        color: inherit;
+        color: var(--sl-color-neutral-900);
         outline: solid 1px var(--sl-color-warning-600);
     }
 
@@ -194,25 +204,28 @@ export const exerciseStyle = css`
 
     .result[data-state="correct"] {
         color: var(--sl-color-success-700);
+        color: light-dark(var(--sl-color-success-700), #9ae3a7);
     }
 
     .result[data-state="partial"] {
         color: var(--sl-color-warning-700);
+        color: light-dark(var(--sl-color-warning-700), #ffd787);
     }
 
     .result[data-state="incorrect"] {
         color: var(--sl-color-danger-700);
+        color: light-dark(var(--sl-color-danger-700), #ffb8bd);
     }
 
     .result[data-state="grading"],
     .result[data-state="ungraded"] {
         font-weight: normal;
-        color: var(--sl-color-neutral-700);
+        color: inherit;
     }
 
     .result .points {
         font-weight: normal;
-        color: var(--sl-color-neutral-700);
+        color: inherit;
     }
 
     .rubric-checklist {
@@ -265,9 +278,13 @@ export const exerciseStyle = css`
         margin: 0;
         font-size: var(--sl-font-size-small);
         color: var(--sl-color-warning-800);
+        color: light-dark(var(--sl-color-warning-800), #ffd787);
     }
 
     @media (pointer: coarse) {
+        .hint summary,
+        .solution summary,
+        .exercise-editor > summary,
         .test summary,
         .tests sl-button::part(base),
         .task-actions sl-button::part(base) {

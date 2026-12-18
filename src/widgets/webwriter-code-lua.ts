@@ -5,7 +5,6 @@ import { LanguageSupport, StreamLanguage, type StreamParser } from "@codemirror/
 import { lua } from "@codemirror/legacy-modes/mode/lua";
 import { customElement } from "lit/decorators.js";
 import { Code } from "../components/code-template";
-import { sourceConversions } from "../model/source-files";
 import { appendTestCode } from "../model/exercise";
 
 /**
@@ -16,8 +15,6 @@ import { appendTestCode } from "../model/exercise";
  */
 @customElement("webwriter-code-lua")
 export class WebwriterCodeLua extends Code {
-    static convertFrom = sourceConversions("lua").convertFrom;
-    static convertTo = sourceConversions("lua").convertTo;
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [luaWorker, luaWasm]);

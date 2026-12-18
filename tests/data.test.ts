@@ -24,13 +24,11 @@ describe("code widget data", function () {
     for (const language of languages) {
       it(`${language} declares its extension and round-trips its program`, async function () {
         await loadWidgets(language);
-        const type = widgetClass(language);
-        assert.equal(type.convertFrom[extensionOf[language]], "importSource");
-        assert.equal(type.convertTo[extensionOf[language]], "exportSource");
-
         const widget = await mount(language, "placeholder");
+        assert.include(widget.options.importSource.accept.split(","), extensionOf[language]);
+        assert.property(widget.options, "exportSource");
         const [source] = fixtures[language];
-        const apply = await widget.importSource(sourceFile(language, source));
+        const apply = await widget.importSource([sourceFile(language, source)]);
         assert.equal(widget.code, "placeholder", "the widget stays unchanged before the apply function runs");
         apply();
         assert.equal(widget.code, source);
@@ -51,7 +49,7 @@ describe("code widget data", function () {
     it("normalizes line breaks and a byte order mark, and clears locked lines", async function () {
       const widget = await mount("python", "a\nb\nc");
       widget.lockedLines = [1, 2];
-      const apply = await widget.importSource(new File(["﻿x = 1\r\ny = 2\r\n"], "values.py"));
+      const apply = await widget.importSource([new File(["﻿x = 1\r\ny = 2\r\n"], "values.py")]);
       apply();
       assert.equal(widget.code, "x = 1\ny = 2\n");
       assert.deepEqual(widget.lockedLines, []);
@@ -66,7 +64,7 @@ describe("code widget data", function () {
       ]) {
         let message = "";
         try {
-          await widget.importSource(file);
+          await widget.importSource([file]);
         } catch (error) {
           message = (error as Error).message;
         }
@@ -103,55 +101,55 @@ describe("code widget data", function () {
     it("declares the pre conversion for every language", async function () {
       await loadWidgets(...languages);
       for (const language of languages) {
-        assert.equal(widgetClass(language).convertFrom.pre, "loadPre", language);
-        assert.equal(widgetClass(language).convertTo.pre, "toPre", language);
+        assert.equal(widgetClass(language).conversions.pre.from, "loadPre", language);
+        assert.equal(widgetClass(language).conversions.pre.to, "toPre", language);
       }
     });
   });
 
   describe("signals", function () {
-    const signalsOf = (widget: CodeWidget) => widget.signals as Record<string, { get(): unknown }>;
+    const signalsOf = (widget: CodeWidget) => widget.signals as Record<string, { shape: string; signal: { get(): unknown } }>;
 
     it("declares each published signal with its shape", async function () {
       for (const language of languages) {
         const widget = await mount(language);
-        const declared = widgetClass(language).signals as Record<string, { shape: string }>;
-        assert.deepEqual(Object.keys(declared).sort(), Object.keys(signalsOf(widget)).sort(), language);
-        assert.equal(declared.output.shape, "string", language);
-        assert.equal(declared.failed.shape, "boolean", language);
+        const published = signalsOf(widget);
+        const expected = { output: "string", failed: "boolean", score: "number", complete: "boolean" };
+        const shapes = Object.fromEntries(Object.entries(published).map(([name, entry]) => [name, entry.shape]));
+        assert.deepEqual(shapes, language === "sql" ? { ...expected, table: "table" } : expected, language);
+        for (const { signal } of Object.values(published)) assert.isFunction(signal.get);
       }
-      assert.equal(widgetClass("sql").signals.table.shape, "table");
     });
 
     it("publishes the output text and the failure state of the last run", async function () {
       const widget = await mount("javascript", 'console.log("hello", 2); console.error("bad");');
       assert.deepEqual(Object.keys(signalsOf(widget)).sort(), ["complete", "failed", "output", "score"]);
-      assert.equal(signalsOf(widget).output.get(), "");
-      assert.isFalse(signalsOf(widget).failed.get());
-      const output = signalsOf(widget).output;
+      assert.equal(signalsOf(widget).output.signal.get(), "");
+      assert.isFalse(signalsOf(widget).failed.signal.get());
+      const output = signalsOf(widget).output.signal;
       await waitForLabel(widget, "Run (0)");
       run(widget);
       await until(() => output.get() !== "", "published output");
-      assert.equal(signalsOf(widget).output, output, "the signal instance stays the same");
+      assert.equal(signalsOf(widget).output.signal, output, "the signal instance stays the same");
       assert.equal(output.get(), "hello 2\nbad");
-      assert.isTrue(signalsOf(widget).failed.get(), "console.error counts as an error");
+      assert.isTrue(signalsOf(widget).failed.signal.get(), "console.error counts as an error");
     });
 
     it("is not failed after a clean run", async function () {
       const widget = await mount("javascript", 'console.log("fine");');
       await waitForLabel(widget, "Run (0)");
       run(widget);
-      await until(() => signalsOf(widget).output.get() === "fine", "published output");
-      assert.isFalse(signalsOf(widget).failed.get());
+      await until(() => signalsOf(widget).output.signal.get() === "fine", "published output");
+      assert.isFalse(signalsOf(widget).failed.signal.get());
     });
 
     it("reports a failed run", async function () {
       const widget = await mount("javascript", "throw new Error('boom');");
       await waitForLabel(widget, "Run (0)");
       run(widget);
-      await until(() => signalsOf(widget).output.get(), "published error");
-      assert.include(String(signalsOf(widget).output.get()), "boom");
-      assert.isTrue(signalsOf(widget).failed.get());
+      await until(() => signalsOf(widget).output.signal.get(), "published error");
+      assert.include(String(signalsOf(widget).output.signal.get()), "boom");
+      assert.isTrue(signalsOf(widget).failed.signal.get());
     });
 
     it("reports a nonzero exit status as failed and clears it after a clean run", async function () {
@@ -160,16 +158,16 @@ describe("code widget data", function () {
       await waitForLabel(widget, "Run (0)");
       run(widget);
       await waitForLabel(widget, "Run (1)", 50000);
-      assert.include(String(signalsOf(widget).output.get()), "before");
-      assert.include(String(signalsOf(widget).output.get()), "status 3");
-      assert.isTrue(signalsOf(widget).failed.get());
+      assert.include(String(signalsOf(widget).output.signal.get()), "before");
+      assert.include(String(signalsOf(widget).output.signal.get()), "status 3");
+      assert.isTrue(signalsOf(widget).failed.signal.get());
 
       widget.code = "echo fine";
       await widget.updateComplete;
       run(widget);
       await waitForLabel(widget, "Run (2)", 50000);
-      assert.equal(signalsOf(widget).output.get(), "fine\n");
-      assert.isFalse(signalsOf(widget).failed.get());
+      assert.equal(signalsOf(widget).output.signal.get(), "fine\n");
+      assert.isFalse(signalsOf(widget).failed.signal.get());
     });
 
     it("reports a Python exception as failed, keeps what the program printed before it and accepts sys.exit(0)", async function () {
@@ -178,10 +176,10 @@ describe("code widget data", function () {
       await waitForLabel(widget, "Run (0)");
       run(widget);
       await waitForLabel(widget, "Run (1)", 50000);
-      const output = String(signalsOf(widget).output.get());
+      const output = String(signalsOf(widget).output.signal.get());
       assert.match(output, /^before\n/);
       assert.include(output, "ValueError: boom");
-      assert.isTrue(signalsOf(widget).failed.get());
+      assert.isTrue(signalsOf(widget).failed.signal.get());
       assert.include(outputText(widget), "before");
 
       // Exit status 0 is a successful end, as in a script.
@@ -189,8 +187,22 @@ describe("code widget data", function () {
       await widget.updateComplete;
       run(widget);
       await waitForLabel(widget, "Run (2)", 50000);
-      assert.equal(signalsOf(widget).output.get(), "done\n");
-      assert.isFalse(signalsOf(widget).failed.get());
+      assert.equal(signalsOf(widget).output.signal.get(), "done\n");
+      assert.isFalse(signalsOf(widget).failed.signal.get());
+
+      widget.code = 'print("stopping")\nimport sys\nsys.exit(3)';
+      await widget.updateComplete;
+      run(widget);
+      await waitForLabel(widget, "Run (3)", 50000);
+      assert.match(String(signalsOf(widget).output.signal.get()), /^stopping\n[\s\S]*SystemExit: 3/);
+      assert.isTrue(signalsOf(widget).failed.signal.get());
+
+      widget.code = 'import asyncio\nawait asyncio.sleep(0)\nprint("next")';
+      await widget.updateComplete;
+      run(widget);
+      await waitForLabel(widget, "Run (4)", 50000);
+      assert.equal(signalsOf(widget).output.signal.get(), "next\n");
+      assert.isFalse(signalsOf(widget).failed.signal.get());
     });
 
     it("reports an uncaught Java exception as failed", async function () {
@@ -202,20 +214,20 @@ describe("code widget data", function () {
       await waitForLabel(widget, "Run (0)");
       run(widget);
       await waitForLabel(widget, "Run (1)", 50000);
-      const output = String(signalsOf(widget).output.get());
+      const output = String(signalsOf(widget).output.signal.get());
       assert.include(output, "before");
       assert.include(output, "boom");
-      assert.isTrue(signalsOf(widget).failed.get());
+      assert.isTrue(signalsOf(widget).failed.signal.get());
     });
 
     it("publishes the first query result of an SQL cell as a table", async function () {
       const widget = await mount("sql", "SELECT 'Ada' AS name, 42 AS score;");
-      assert.isNull(signalsOf(widget).table.get());
+      assert.isNull(signalsOf(widget).table.signal.get());
       await waitForLabel(widget, "Run (0)");
       run(widget);
-      const table = await until(() => signalsOf(widget).table.get(), "published table");
+      const table = await until(() => signalsOf(widget).table.signal.get(), "published table");
       assert.deepEqual(table, { columns: ["name", "score"], rows: [["Ada", "42"]] });
-      assert.include(String(signalsOf(widget).output.get()), "Ada\t42");
+      assert.include(String(signalsOf(widget).output.signal.get()), "Ada\t42");
     });
   });
 });

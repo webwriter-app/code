@@ -7,7 +7,7 @@ type PythonFunction = ((...args: unknown[]) => unknown) & { destroy?(): void };
 
 let stdout = "";
 let pyodide: Pyodide | undefined;
-let helpers: { setStdin: PythonFunction; call: PythonFunction } | undefined;
+let helpers: { setStdin: PythonFunction; run: PythonFunction; call: PythonFunction } | undefined;
 const networkFetch = globalThis.fetch.bind(globalThis);
 
 /**
@@ -17,9 +17,18 @@ const networkFetch = globalThis.fetch.bind(globalThis);
  */
 const helperSource = `
 import io, json, sys
+from pyodide.code import eval_code_async
 
 def set_stdin(text):
     sys.stdin = io.StringIO(text)
+
+async def run_cell(namespace, source):
+    # SystemExit escapes asyncio's task handling. Catch it inside the coroutine
+    # so even a clean exit does not reach the browser's worker error handler.
+    try:
+        await eval_code_async(source, globals=namespace)
+    except SystemExit as exit:
+        return "" if exit.code is None or isinstance(exit.code, int) and exit.code == 0 else f"SystemExit: {exit}"
 
 def call(namespace, name, arguments_json):
     function = namespace.get(name)
@@ -31,7 +40,7 @@ def call(namespace, name, arguments_json):
 function loadHelpers(python: Pyodide) {
     const scope = python.toPy({});
     python.runPython(helperSource, { globals: scope });
-    helpers = { setStdin: scope.get("set_stdin"), call: scope.get("call") };
+    helpers = { setStdin: scope.get("set_stdin"), run: scope.get("run_cell"), call: scope.get("call") };
     scope.destroy();
     return helpers;
 }
@@ -80,14 +89,19 @@ self.onmessage = async ({ data: { code, assets, stdin = "", isolated, call } }: 
                 },
             });
         }
-        const { setStdin, call: callFunction } = helpers ?? loadHelpers(pyodide);
+        const { setStdin, run, call: callFunction } = helpers ?? loadHelpers(pyodide);
         setStdin(stdin);
 
         await pyodide.loadPackagesFromImports(code);
         // The run's time limit starts now, after loading the runtime and the packages.
         self.postMessage({ started: true });
         if (isolated) scope = pyodide.toPy({ __name__: "__main__" });
-        await pyodide.runPythonAsync(code, scope ? { globals: scope } : undefined);
+        const exit = await run(scope ?? pyodide.globals, code);
+        if (typeof exit === "string") {
+            flushOutput(pyodide);
+            self.postMessage(exit ? { results: stdout, error: exit } : { results: stdout });
+            return;
+        }
         if (call) {
             const value = callFunction(scope ?? pyodide.globals, call.name, call.args) as string;
             flushOutput(pyodide);
@@ -98,7 +112,7 @@ self.onmessage = async ({ data: { code, assets, stdin = "", isolated, call } }: 
         self.postMessage({ results: stdout });
     } catch (error) {
         if (pyodide) flushOutput(pyodide);
-        // `sys.exit()` and `sys.exit(0)` end a program successfully, as they do in a script.
+        // A test can also exit in the synchronous function call after the program has loaded.
         if (pyodide && (error as { type?: unknown }).type === "SystemExit" && exitedCleanly(pyodide)) {
             self.postMessage({ results: stdout });
             return;

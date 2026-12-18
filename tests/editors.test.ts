@@ -1,4 +1,5 @@
 /// <reference types="mocha" />
+import { widgetControls } from "@webwriter/widget/widget-options";
 import "mocha/mocha.js";
 import { assert } from "chai";
 import { getMochaConfig } from "@webwriter/build/test";
@@ -74,7 +75,7 @@ describe("code widgets", function () {
 
     it("are authored attributes and the drawer declares them with localized labels", async function () {
       const element = await mount("javascript");
-      const options = element.options;
+      const options = widgetControls(element).fields as Record<string, any>;
       assert.deepEqual(Object.keys(options).sort(), [...Object.keys(attributes), ...Object.keys(valued)].sort());
       const groups: Record<string, string> = {
         disableExecution: "execution",
@@ -85,7 +86,7 @@ describe("code widgets", function () {
       };
       for (const [name, attribute] of Object.entries(attributes)) {
         assert.equal(options[name].attribute, attribute, name);
-        assert.strictEqual(options[name].type, Boolean, name);
+        assert.strictEqual(options[name].type, "checkbox", name);
         assert.isString(options[name].label._, name);
         if (groups[name]) assert.equal(options[name].group, groups[name], name);
         // The property writes the attribute, and the attribute sets the property.
@@ -99,19 +100,19 @@ describe("code widgets", function () {
         assert.equal(options[name].group, "exercise", name);
         assert.isString(options[name].label._, name);
       }
-      assert.deepEqual(Object.keys(element.actions), ["resetExecutionCount"]);
+      assert.deepEqual(Object.keys(widgetControls(element).buttons), ["importSource", "exportSource", "resetExecutionCount"]);
 
       // A language change re-announces the drawer.
       let changes = 0;
       element.addEventListener("optionschange", () => changes++);
       element.setAttribute("lang", "en");
-      await until(() => element.options.autoRun.label._ === "Run on load", "English label");
+      await until(() => element.options.execution.controls.autoRun.label._ === "Run on load", "English label");
       element.setAttribute("lang", "de");
-      await until(() => element.options.autoRun.label._ === "Beim Laden ausführen", "German label");
+      await until(() => element.options.execution.controls.autoRun.label._ === "Beim Laden ausführen", "German label");
       assert.isAbove(changes, 0);
-      assert.equal(element.actions.resetExecutionCount.label._, "Ausführungszähler zurücksetzen");
-      assert.equal(element.optionGroups.execution.label._, "Codeausführung");
-      assert.equal(element.optionGroups.exercise.label._, "Übung");
+      assert.equal(element.options.results.controls.resetExecutionCount.label._, "Ausführungszähler zurücksetzen");
+      assert.equal(element.options.execution.label._, "Codeausführung");
+      assert.equal(element.options.exercise.label._, "Übung");
     });
 
     it("hide the code in read mode and show it in edit mode", async function () {
@@ -129,7 +130,7 @@ describe("code widgets", function () {
       const element = await mount("javascript");
       document.documentElement.lang = "de";
       await until(() => element.shadowRoot!.querySelector(".run-button")?.textContent?.includes("Ausführen (0)"), "German Run label");
-      assert.equal(element.options.disableExecution.label._, "Codeausführung deaktivieren");
+      assert.equal(element.options.execution.controls.disableExecution.label._, "Codeausführung deaktivieren");
       assert.isNull(element.getAttribute("lang"));
     });
   });

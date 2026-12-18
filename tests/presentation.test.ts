@@ -82,6 +82,18 @@ describe("code widget presentation", function () {
   });
 
   describe("theme", function () {
+    it("updates syntax colors and the editor surface together when the page theme changes", async function () {
+      const widget = await mount("javascript", "const value = 'Test';");
+      const editor = part(widget, ".cm-editor")!;
+      const keyword = part(widget, ".cm-line span")!;
+      widget.style.colorScheme = "light";
+      const light = getComputedStyle(keyword).color;
+      assert.equal(getComputedStyle(editor).backgroundColor, "rgb(255, 255, 255)");
+      widget.style.colorScheme = "dark";
+      assert.notEqual(getComputedStyle(keyword).color, light);
+      assert.equal(getComputedStyle(editor).backgroundColor, "rgb(33, 37, 43)");
+    });
+
     it("follows the document's text color and font", async function () {
       const widget = await mount("javascript", "let a = 1;");
       widget.remove();

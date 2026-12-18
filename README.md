@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# Code (`@webwriter/code@4.3.0`)
-[License: MIT](LICENSE) · Version 4.3.0 · `npm install @webwriter/code`
+# Code (`@webwriter/code@4.4.0`)
+[License: MIT](LICENSE) · Version 4.4.0 · `npm install @webwriter/code`
 
 Write and run code in languages such as HTML, JavaScript, Python, and Rust.
 <!-- webwriter:metadata:end -->
@@ -153,13 +153,13 @@ Runnable JavaScript cell: readers edit the program, press Run and see its consol
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (JavaScript)` · `importFormats: .js, .mjs` · `exportFormats: .js` · `content: widget? p? widget?`
+**Editing config:** `label: Code (JavaScript)` · `content: widget? p? widget?`
 
 ## `WebwriterCodeHtml` (`<webwriter-code-html>`)
 
@@ -236,13 +236,13 @@ Live HTML editor: readers edit an HTML page or fragment, which may include `<sty
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (HTML)` · `importFormats: .html, .htm` · `exportFormats: .html`
+**Editing config:** `label: Code (HTML)`
 
 ## `WebwriterCodeJava` (`<webwriter-code-java>`)
 
@@ -318,13 +318,13 @@ Runnable Java 21 cell (compiled with TeaVM): the program needs a `public class` 
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `uninsertable: true` · `label: Code (Java)` · `importFormats: .java` · `exportFormats: .java` · `content: widget? p? widget?`
+**Editing config:** `uninsertable: true` · `label: Code (Java)` · `content: widget? p? widget?`
 
 ## `WebwriterCodeTypescript` (`<webwriter-code-typescript>`)
 
@@ -400,13 +400,13 @@ Runnable TypeScript cell: the program is transpiled without type checking (synta
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (TypeScript)` · `importFormats: .ts` · `exportFormats: .ts` · `content: widget? p? widget?`
+**Editing config:** `label: Code (TypeScript)` · `content: widget? p? widget?`
 
 ## `WebwriterCodePython` (`<webwriter-code-python>`)
 
@@ -482,13 +482,13 @@ Runnable Python 3 cell (Pyodide): readers edit the program, press Run and see wh
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (Python)` · `importFormats: .py` · `exportFormats: .py` · `content: widget? p? widget?`
+**Editing config:** `label: Code (Python)` · `content: widget? p? widget?`
 
 ## `WebwriterCodeWebassembly` (`<webwriter-code-webassembly>`)
 
@@ -564,13 +564,13 @@ Runnable WebAssembly Text Format (WAT) cell, assembled with WABT: the module mus
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (WebAssembly)` · `importFormats: .wat, .wast` · `exportFormats: .wat` · `content: widget? p? widget?`
+**Editing config:** `label: Code (WebAssembly)` · `content: widget? p? widget?`
 
 ## `WebwriterCodeSql` (`<webwriter-code-sql>`)
 
@@ -647,13 +647,13 @@ SQLite cell (sql.js) for practising SQL: every Run starts with an empty in-memor
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `uninsertable: true` · `label: Code (SQL)` · `importFormats: .sql` · `exportFormats: .sql` · `content: widget? p? widget?`
+**Editing config:** `uninsertable: true` · `label: Code (SQL)` · `content: widget? p? widget?`
 
 ## `WebwriterCodeLua` (`<webwriter-code-lua>`)
 
@@ -729,13 +729,13 @@ Runnable Lua 5.4 cell (Wasmoon): `print` output is shown, and a program that pri
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `uninsertable: true` · `label: Code (Lua)` · `importFormats: .lua` · `exportFormats: .lua` · `content: widget? p? widget?`
+**Editing config:** `uninsertable: true` · `label: Code (Lua)` · `content: widget? p? widget?`
 
 ## `WebwriterCodeProlog` (`<webwriter-code-prolog>`)
 
@@ -815,13 +815,13 @@ Prolog cell (Tau Prolog): the program holds facts and rules, and Run answers the
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `uninsertable: true` · `label: Code (Prolog)` · `importFormats: .pl, .pro` · `exportFormats: .pl` · `content: widget? p? widget?`
+**Editing config:** `uninsertable: true` · `label: Code (Prolog)` · `content: widget? p? widget?`
 
 ## `WebwriterCodeScheme` (`<webwriter-code-scheme>`)
 
@@ -897,13 +897,13 @@ Runnable Scheme cell (BiwaScheme): the output is what the program displays, foll
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `uninsertable: true` · `label: Code (Scheme)` · `importFormats: .scm, .ss` · `exportFormats: .scm` · `content: widget? p? widget?`
+**Editing config:** `uninsertable: true` · `label: Code (Scheme)` · `content: widget? p? widget?`
 
 ## `WebwriterCodeC` (`<webwriter-code-c>`)
 
@@ -979,13 +979,13 @@ Runnable C cell (Clang, compiled to WebAssembly with WASI): write a complete pro
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (C)` · `uninsertable: true` · `importFormats: .c` · `exportFormats: .c` · `content: widget? p? widget?`
+**Editing config:** `label: Code (C)` · `uninsertable: true` · `content: widget? p? widget?`
 
 ## `WebwriterCodeCpp` (`<webwriter-code-cpp>`)
 
@@ -1061,13 +1061,13 @@ Runnable C++ cell (Clang, compiled to WebAssembly with WASI): write a complete p
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (C++)` · `uninsertable: true` · `importFormats: .cpp, .cc, .cxx` · `exportFormats: .cpp` · `content: widget? p? widget?`
+**Editing config:** `label: Code (C++)` · `uninsertable: true` · `content: widget? p? widget?`
 
 ## `WebwriterCodeCsharp` (`<webwriter-code-csharp>`)
 
@@ -1143,13 +1143,13 @@ Runnable C# cell (Roslyn and .NET 10 in the browser): top-level statements work,
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (C#)` · `uninsertable: true` · `importFormats: .cs` · `exportFormats: .cs` · `content: widget? p? widget?`
+**Editing config:** `label: Code (C#)` · `uninsertable: true` · `content: widget? p? widget?`
 
 ## `WebwriterCodePhp` (`<webwriter-code-php>`)
 
@@ -1225,13 +1225,13 @@ Runnable PHP 8.4 cell (WordPress Playground's PHP build): `echo` output is shown
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (PHP)` · `uninsertable: true` · `importFormats: .php` · `exportFormats: .php` · `content: widget? p? widget?`
+**Editing config:** `label: Code (PHP)` · `uninsertable: true` · `content: widget? p? widget?`
 
 ## `WebwriterCodeGo` (`<webwriter-code-go>`)
 
@@ -1307,13 +1307,13 @@ Runnable Go cell (Go 1.27 compiler and linker in the browser, compiled to WASI):
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (Go)` · `uninsertable: true` · `importFormats: .go` · `exportFormats: .go` · `content: widget? p? widget?`
+**Editing config:** `label: Code (Go)` · `uninsertable: true` · `content: widget? p? widget?`
 
 ## `WebwriterCodeRust` (`<webwriter-code-rust>`)
 
@@ -1389,13 +1389,13 @@ Runnable Rust cell (rustc's Miri interpreter via LiveCodes): write one source fi
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (Rust)` · `uninsertable: true` · `importFormats: .rs` · `exportFormats: .rs` · `content: widget? p? widget?`
+**Editing config:** `label: Code (Rust)` · `uninsertable: true` · `content: widget? p? widget?`
 
 ## `WebwriterCodeShell` (`<webwriter-code-shell>`)
 
@@ -1471,13 +1471,13 @@ Runnable Bash cell (just-bash): a Bash-compatible shell with a virtual file syst
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (Bash)` · `uninsertable: true` · `importFormats: .sh` · `exportFormats: .sh` · `content: widget? p? widget?`
+**Editing config:** `label: Code (Bash)` · `uninsertable: true` · `content: widget? p? widget?`
 
 ## `WebwriterCodeHaskell` (`<webwriter-code-haskell>`)
 
@@ -1553,13 +1553,13 @@ Runnable Haskell cell (MicroHs): write a single `Main` module with `main :: IO (
 **Methods:**
 - `loadPre(fragment)`: Takes the program from a `pre` element (conversion). Declines when the fragment has none.
 - `toPre()`: The program as a `pre` element with a `code` child (conversion).
-- `importSource(file)`: Reads a source file and returns the function that replaces the program with it (import).
+- `importSource([file])`: Reads a source file and returns the function that replaces the program with it (import).
 - `exportSource()`: The whole program as a source file with the language's extension (export), without the lock markings.
 - `resetExecutionCount()`: Sets the run count on the Run button back to 0 (the Reset execution count action of the drawer).
 - `stop()`: Stops the current Run or test run: the runtime's worker ends (in Python, the interpreter that the Python cells share). A stopped test run counts as not run.
 - `runTests(solution)`: Runs the tests on the program, or with `solution` on the model solution (authors). The runtimes run in workers, so the page stays responsive; `stop()` ends the run.
 
-**Editing config:** `label: Code (Haskell)` · `uninsertable: true` · `importFormats: .hs` · `exportFormats: .hs` · `content: widget? p? widget?`
+**Editing config:** `label: Code (Haskell)` · `uninsertable: true` · `content: widget? p? widget?`
 
 ## Shared attributes
 Shared by `<webwriter-code-javascript>`, `<webwriter-code-html>`, `<webwriter-code-java>`, `<webwriter-code-typescript>`, `<webwriter-code-python>`, `<webwriter-code-webassembly>`, `<webwriter-code-sql>`, `<webwriter-code-lua>`, `<webwriter-code-prolog>`, `<webwriter-code-scheme>`, `<webwriter-code-c>`, `<webwriter-code-cpp>`, `<webwriter-code-csharp>`, `<webwriter-code-php>`, `<webwriter-code-go>`, `<webwriter-code-rust>`, `<webwriter-code-shell>`, `<webwriter-code-haskell>`:
@@ -1621,7 +1621,7 @@ print(a + b)"><p slot="prompt">Read two whole numbers from one line of input and
 <webwriter-code-javascript tests="[{&quot;call&quot;:&quot;isPalindrome&quot;,&quot;args&quot;:[&quot;level&quot;],&quot;returns&quot;:true},{&quot;call&quot;:&quot;isPalindrome&quot;,&quot;args&quot;:[&quot;code&quot;],&quot;returns&quot;:false},{&quot;call&quot;:&quot;isPalindrome&quot;,&quot;args&quot;:[&quot;Anna&quot;],&quot;returns&quot;:true,&quot;hidden&quot;:true}]" solution="function isPalindrome(word) {
   const lower = word.toLowerCase();
   return lower === [...lower].reverse().join(&quot;&quot;);
-}" grading-method="pass-fail"><p slot="prompt">Write a function <code>isPalindrome(word)</code> that returns whether a word reads the same backwards, ignoring upper and lower case.</p><script type="application/json" slot="data">{"code": "function isPalindrome(word) {\n  \n}"}</script></webwriter-code-javascript>
+}" grading-method="pass-fail"><p slot="prompt">Write a function <code style="color:inherit;background-color:transparent">isPalindrome(word)</code> that returns whether a word reads the same backwards, ignoring upper and lower case.</p><script type="application/json" slot="data">{"code": "function isPalindrome(word) {\n  \n}"}</script></webwriter-code-javascript>
 ```
 
 </details>
@@ -1765,4 +1765,4 @@ Examples and templates that WebWriter inserts as they are: Code (HTML) (`@webwri
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*

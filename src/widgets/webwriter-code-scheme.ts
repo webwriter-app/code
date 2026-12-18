@@ -5,7 +5,6 @@ import { LanguageSupport, StreamLanguage, type StreamParser } from "@codemirror/
 import { scheme } from "@codemirror/legacy-modes/mode/scheme";
 import { customElement } from "lit/decorators.js";
 import { Code } from "../components/code-template";
-import { sourceConversions } from "../model/source-files";
 import { appendTestCode } from "../model/exercise";
 
 /**
@@ -16,8 +15,6 @@ import { appendTestCode } from "../model/exercise";
  */
 @customElement("webwriter-code-scheme")
 export class WebwriterCodeScheme extends Code {
-    static convertFrom = sourceConversions("scheme").convertFrom;
-    static convertTo = sourceConversions("scheme").convertTo;
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [schemeWorker]);

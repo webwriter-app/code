@@ -299,13 +299,6 @@
             "ha": "Lambar (JavaScript)",
             "af": "Kode (JavaScript)"
         },
-        "importFormats": [
-            ".js",
-            ".mjs"
-        ],
-        "exportFormats": [
-            ".js"
-        ],
         "content": "widget? p? widget?"
     },
     "./widgets/webwriter-code-java": {
@@ -409,16 +402,9 @@
             "ha": "Lambar (Java)",
             "af": "Kode (Java)"
         },
-        "importFormats": [
-            ".java"
-        ],
-        "exportFormats": [
-            ".java"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/java": {
-        "iconWidget": "webwriter-code-java",
         "label": {
             "_": "Code (Java)",
             "en": "Code (Java)",
@@ -619,12 +605,6 @@
             "ha": "Lambar (TypeScript)",
             "af": "Kode (TypeScript)"
         },
-        "importFormats": [
-            ".ts"
-        ],
-        "exportFormats": [
-            ".ts"
-        ],
         "content": "widget? p? widget?"
     },
     "./widgets/webwriter-code-python": {
@@ -727,12 +707,6 @@
             "ha": "Lambar (Python)",
             "af": "Kode (Python)"
         },
-        "importFormats": [
-            ".py"
-        ],
-        "exportFormats": [
-            ".py"
-        ],
         "content": "widget? p? widget?"
     },
     "./widgets/webwriter-code-webassembly": {
@@ -835,13 +809,6 @@
             "ha": "Lambar (WebAssembly)",
             "af": "Kode (WebAssembly)"
         },
-        "importFormats": [
-            ".wat",
-            ".wast"
-        ],
-        "exportFormats": [
-            ".wat"
-        ],
         "content": "widget? p? widget?"
     },
     "./widgets/webwriter-code-html": {
@@ -943,17 +910,9 @@
             "sw": "Msimbo (HTML)",
             "ha": "Lambar (HTML)",
             "af": "Kode (HTML)"
-        },
-        "importFormats": [
-            ".html",
-            ".htm"
-        ],
-        "exportFormats": [
-            ".html"
-        ]
+        }
     },
     "./snippets/HTML": {
-        "iconWidget": "webwriter-code-html",
         "uninsertable": true,
         "label": {
             "_": "Code (HTML)",
@@ -1156,16 +1115,9 @@
             "ha": "Lambar (SQL)",
             "af": "Kode (SQL)"
         },
-        "importFormats": [
-            ".sql"
-        ],
-        "exportFormats": [
-            ".sql"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/sql": {
-        "iconWidget": "webwriter-code-sql",
         "label": {
             "_": "Code (SQL)",
             "en": "Code (SQL)",
@@ -1367,16 +1319,9 @@
             "ha": "Lambar (Lua)",
             "af": "Kode (Lua)"
         },
-        "importFormats": [
-            ".lua"
-        ],
-        "exportFormats": [
-            ".lua"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/lua": {
-        "iconWidget": "webwriter-code-lua",
         "label": {
             "_": "Code (Lua)",
             "en": "Code (Lua)",
@@ -1578,17 +1523,9 @@
             "ha": "Lambar (Prolog)",
             "af": "Kode (Prolog)"
         },
-        "importFormats": [
-            ".pl",
-            ".pro"
-        ],
-        "exportFormats": [
-            ".pl"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/prolog": {
-        "iconWidget": "webwriter-code-prolog",
         "label": {
             "_": "Code (Prolog)",
             "en": "Code (Prolog)",
@@ -1790,17 +1727,9 @@
             "ha": "Lambar (Scheme)",
             "af": "Kode (Scheme)"
         },
-        "importFormats": [
-            ".scm",
-            ".ss"
-        ],
-        "exportFormats": [
-            ".scm"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/scheme": {
-        "iconWidget": "webwriter-code-scheme",
         "label": {
             "_": "Code (Scheme)",
             "en": "Code (Scheme)",
@@ -2002,16 +1931,9 @@
             "af": "Kode (C)"
         },
         "uninsertable": true,
-        "importFormats": [
-            ".c"
-        ],
-        "exportFormats": [
-            ".c"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/c": {
-        "iconWidget": "webwriter-code-c",
         "label": {
             "_": "Code (C)",
             "en": "Code (C)",
@@ -2213,18 +2135,9 @@
             "af": "Kode (C++)"
         },
         "uninsertable": true,
-        "importFormats": [
-            ".cpp",
-            ".cc",
-            ".cxx"
-        ],
-        "exportFormats": [
-            ".cpp"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/cpp": {
-        "iconWidget": "webwriter-code-cpp",
         "label": {
             "_": "Code (C++)",
             "en": "Code (C++)",
@@ -2426,16 +2339,9 @@
             "af": "Kode (C#)"
         },
         "uninsertable": true,
-        "importFormats": [
-            ".cs"
-        ],
-        "exportFormats": [
-            ".cs"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/csharp": {
-        "iconWidget": "webwriter-code-csharp",
         "label": {
             "_": "Code (C#)",
             "en": "Code (C#)",
@@ -2637,16 +2543,9 @@
             "af": "Kode (PHP)"
         },
         "uninsertable": true,
-        "importFormats": [
-            ".php"
-        ],
-        "exportFormats": [
-            ".php"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/php": {
-        "iconWidget": "webwriter-code-php",
         "label": {
             "_": "Code (PHP)",
             "en": "Code (PHP)",
@@ -2848,16 +2747,9 @@
             "af": "Kode (Go)"
         },
         "uninsertable": true,
-        "importFormats": [
-            ".go"
-        ],
-        "exportFormats": [
-            ".go"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/go": {
-        "iconWidget": "webwriter-code-go",
         "label": {
             "_": "Code (Go)",
             "en": "Code (Go)",
@@ -3059,16 +2951,9 @@
             "af": "Kode (Rust)"
         },
         "uninsertable": true,
-        "importFormats": [
-            ".rs"
-        ],
-        "exportFormats": [
-            ".rs"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/rust": {
-        "iconWidget": "webwriter-code-rust",
         "label": {
             "_": "Code (Rust)",
             "en": "Code (Rust)",
@@ -3270,16 +3155,9 @@
             "af": "Kode (Bash)"
         },
         "uninsertable": true,
-        "importFormats": [
-            ".sh"
-        ],
-        "exportFormats": [
-            ".sh"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/shell": {
-        "iconWidget": "webwriter-code-shell",
         "label": {
             "_": "Code (Bash)",
             "en": "Code (Bash)",
@@ -3391,16 +3269,9 @@
             "en-IN": "Code (Haskell)"
         },
         "uninsertable": true,
-        "importFormats": [
-            ".hs"
-        ],
-        "exportFormats": [
-            ".hs"
-        ],
         "content": "widget? p? widget?"
     },
     "./snippets/haskell": {
-        "iconWidget": "webwriter-code-haskell",
         "label": {
             "_": "Code (Haskell)",
             "en": "Code (Haskell)",
@@ -3412,7 +3283,6 @@
         }
     },
     "./snippets/python-exercise": {
-        "iconWidget": "webwriter-code-python",
         "label": {
             "_": "Code exercise (Python)",
             "en": "Code exercise (Python)",
@@ -3422,7 +3292,6 @@
         }
     },
     "./snippets/javascript-exercise": {
-        "iconWidget": "webwriter-code-javascript",
         "label": {
             "_": "Code exercise (JavaScript)",
             "en": "Code exercise (JavaScript)",

@@ -6,7 +6,6 @@ import { offlineRuntimeAssets, runtimeAssetURL } from "../model/runtime-assets";
 import { Code, type RunCapture, type RunContext, type RunInput } from "../components/code-template";
 import { haskellCompiler, haskellPackageIndex, haskellPackages, haskellWasm, haskellWorker } from "../model/haskell/haskell-assets";
 import type { HaskellInput } from "../model/haskell/haskell.worker";
-import { sourceConversions } from "../model/source-files";
 
 const coreAssets = [haskellWorker, haskellCompiler, haskellWasm, haskellPackageIndex];
 
@@ -42,8 +41,6 @@ async function runHaskell<Result>(
  */
 @customElement("webwriter-code-haskell")
 export class WebwriterCodeHaskell extends Code {
-    static convertFrom = sourceConversions("haskell").convertFrom;
-    static convertTo = sourceConversions("haskell").convertTo;
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [...coreAssets, ...haskellPackages]);

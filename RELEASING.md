@@ -1,17 +1,18 @@
 # HTML sandbox release
 
-Publish `@webwriter/widget@1.4.0` before releasing this Code version. The dependency
-adds the public `@webwriter/widget/sandbox` export. Code bundles that runner, so
-an exported widget does not fetch an SDK or a runner page at execution time.
-Authored pages must embed their own resources to work offline.
+Publish the prepared `@webwriter/widget@2.0.0`, `@webwriter/lit@4.0.0` and
+`@webwriter/build@2.0.0` archives before Code. Code bundles the sandbox
+runner from `@webwriter/widget/sandbox`. Authored pages must embed their
+own resources to work offline.
 
-The SDK entry in `package-lock.json` pins the integrity of the prepared 1.4.0
-tarball. Publish that exact tarball. After publishing, compare
-`npm view @webwriter/widget@1.4.0 dist.integrity` with the lockfile's
-`packages["node_modules/@webwriter/widget"].integrity`. If the SDK is repacked
-with different contents, regenerate the lockfile against the published package.
+Use the exact archives whose checksums are in `package-lock.json`. After
+publication, compare `npm view @webwriter/widget@2.0.0 dist.integrity`
+with `packages["node_modules/@webwriter/widget"].integrity`. Do the same
+for Lit and Build. Regenerate the lockfile if a checksum differs.
 
-Then, using Node.js 22 or 24 in this package:
+A source checkout applies the interpreter patches during `npm ci` through
+`prepare`. The built archive needs no install hook or patching tools.
+Use Node.js 22 or 24 in this package.
 
 ```sh
 npm ci

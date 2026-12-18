@@ -4,7 +4,6 @@ import { pythonAssets, pythonWorker } from "../model/python/python-assets";
 import { python } from "@codemirror/lang-python";
 import { customElement } from "lit/decorators.js";
 import { Code } from "../components/code-template";
-import { sourceConversions } from "../model/source-files";
 import { appendTestCode } from "../model/exercise";
 
 /**
@@ -15,8 +14,6 @@ import { appendTestCode } from "../model/exercise";
  */
 @customElement("webwriter-code-python")
 export class WebwriterCodePython extends Code {
-    static convertFrom = sourceConversions("python").convertFrom;
-    static convertTo = sourceConversions("python").convertTo;
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [pythonWorker, ...pythonAssets]);

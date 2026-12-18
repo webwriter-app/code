@@ -3,7 +3,6 @@ import { cpp } from "@codemirror/lang-cpp";
 import { customElement } from "lit/decorators.js";
 import { TextRuntimeCode } from "../components/text-runtime-code";
 import { offlineRuntimeAssets } from "../model/runtime-assets";
-import { sourceConversions } from "../model/source-files";
 import { appendCTest } from "../model/cpp/cpp-tests";
 
 /**
@@ -14,8 +13,6 @@ import { appendCTest } from "../model/cpp/cpp-tests";
  */
 @customElement("webwriter-code-cpp")
 export class WebwriterCodeCpp extends TextRuntimeCode {
-    static convertFrom = sourceConversions("cpp").convertFrom;
-    static convertTo = sourceConversions("cpp").convertTo;
 
     static offlineAssets(element: Element) {
         return offlineRuntimeAssets(element, [cppWorker, ...cppAssets]);

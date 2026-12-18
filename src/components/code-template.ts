@@ -1,4 +1,4 @@
-import "@shoelace-style/shoelace/dist/themes/light.css";
+import "@webwriter/lit/shoelace.css";
 import { LitElementWw, computed, signal } from "@webwriter/lit";
 import { jsonData } from "@webwriter/lit/data";
 import { Permissions } from "@webwriter/lit/permissions";
@@ -55,7 +55,7 @@ import type { RuntimeAsset } from "../model/runtime-assets";
 import type { SerializedValue } from "../model/javascript/javascript.worker";
 import type { SqlTable } from "../model/sql/sql-runtime";
 import { resultText } from "../model/output-text";
-import { fileNameOf, languageOf, readSource } from "../model/source-files";
+import { fileNameOf, languageOf, maxSourceBytes, readSource, sourceFileAccept } from "../model/source-files";
 import {
     callText,
     compareValues,
@@ -207,52 +207,45 @@ const drawerText = (previous: Record<string, string>, translate: (msg: MsgFn) =>
 export abstract class Code extends Settings(LitElementWw, {
     /** Shows the program without Run and Clear Output buttons and never runs it, even with `autorun`; offline HTML then leaves out its runtime. Readers can still edit unlocked lines. */
     disableExecution: {
-        type: Boolean,
+        type: "checkbox",
         attribute: "disable-execution",
-        group: "execution",
         label: drawerText({ en: "Disable code execution", de: "Codeausführung deaktivieren" }, (msg) => msg("Disable code execution")),
     },
     /** Runs the program once when the cell loads, for readers too, so its output (printed text, SQL result tables or the rendered page) shows without pressing Run. */
     autoRun: {
-        type: Boolean,
+        type: "checkbox",
         attribute: "autorun",
-        group: "execution",
         label: drawerText({ en: "Run on load", de: "Beim Laden ausführen" }, (msg) => msg("Run on load")),
     },
     /** The editor suggests completions while typing. */
     autocomplete: {
-        type: Boolean,
+        type: "checkbox",
         attribute: "autocomplete",
-        group: "editor",
         label: drawerText({ en: "Autocompletion", de: "Autovervollständigung" }, (msg) => msg("Autocompletion")),
     },
     /** Readers do not see the cell at all (editor, Run button and output); authors see it dimmed. */
     hideCode: {
-        type: Boolean,
+        type: "checkbox",
         attribute: "hide-code",
-        group: "editor",
         label: drawerText({ en: "Hide code", de: "Code ausblenden" }, (msg) => msg("Hide code")),
     },
     /** Shows an Input field above the output whose text is the program's standard input at Run. Readers can change it; the text is kept in the data block as `stdin`. Not for HTML, SQL and WebAssembly. */
     showInput: {
-        type: Boolean,
+        type: "checkbox",
         attribute: "show-input",
-        group: "execution",
         label: drawerText({ en: "Input field", de: "Eingabefeld" }, (msg) => msg("Input field")),
         disabled: (widget: { inputSupported: boolean }) => !widget.inputSupported,
     },
     /** Shows the duration of the last run in milliseconds next to the Run button. */
     showExecutionTime: {
-        type: Boolean,
+        type: "checkbox",
         attribute: "showexecutiontime",
-        group: "results",
         label: drawerText({ en: "Show execution time", de: "Ausführungszeit anzeigen" }, (msg) => msg("Show execution time")),
     },
     /** The Run button reads "Run" instead of "Run (n)" with the number of runs. */
     hideExecutionCount: {
-        type: Boolean,
+        type: "checkbox",
         attribute: "hide-execution-count",
-        group: "results",
         label: drawerText({ en: "Hide execution count", de: "Anzahl der Ausführungen ausblenden" }, (msg) => msg("Hide execution count")),
     },
     /**
@@ -264,7 +257,6 @@ export abstract class Code extends Settings(LitElementWw, {
     gradingMethod: {
         type: "select",
         attribute: "grading-method",
-        group: "exercise",
         default: "partial",
         label: drawerText({ en: "Grading method", de: "Bewertung" }, (msg) => msg("Grading method")),
         options: [
@@ -277,9 +269,8 @@ export abstract class Code extends Settings(LitElementWw, {
     },
     /** The points of an exercise (default 1). */
     points: {
-        type: Number,
+        type: "number",
         attribute: "points",
-        group: "exercise",
         default: 1,
         min: 0,
         label: drawerText({ en: "Points", de: "Punkte" }, (msg) => msg("Points")),
@@ -287,26 +278,22 @@ export abstract class Code extends Settings(LitElementWw, {
     },
     /** The title of an exercise; without it, the task number such as `#2`. */
     label: {
-        type: String,
+        type: "text",
         attribute: "label",
-        group: "exercise",
         label: drawerText({ en: "Title", de: "Titel" }, (msg) => msg("Title")),
         disabled: (widget: ExerciseState) => !widget.isTask,
     },
     /** Hides the points of an exercise; learners still see which tests passed. */
     hideScoring: {
-        type: Boolean,
+        type: "checkbox",
         attribute: "hide-scoring",
-        group: "exercise",
         label: drawerText({ en: "Hide points", de: "Punkte ausblenden" }, (msg) => msg("Hide points")),
         disabled: (widget: ExerciseState) => !widget.isTask,
     },
     /** Self-check criteria for `grading-method="self-assess"`, one per line. The score is the share that learners tick. */
     rubric: {
-        type: String,
+        type: "textarea",
         attribute: "rubric",
-        group: "exercise",
-        multiline: true,
         label: drawerText({ en: "Self-check criteria", de: "Kriterien zur Selbstkontrolle" }, (msg) => msg("Self-check criteria")),
         disabled: (widget: ExerciseState) => widget.gradingMethod !== "self-assess",
     },
@@ -319,7 +306,6 @@ export abstract class Code extends Settings(LitElementWw, {
     compare: {
         type: "select",
         attribute: "compare",
-        group: "exercise",
         default: "trim",
         label: drawerText({ en: "Compare output", de: "Ausgabe vergleichen" }, (msg) => msg("Compare output")),
         options: [
@@ -331,9 +317,8 @@ export abstract class Code extends Settings(LitElementWw, {
     },
     /** With `compare="numeric"`: how far a number may be from the expected one, absolute or relative (default 0.000001). */
     tolerance: {
-        type: Number,
+        type: "number",
         attribute: "tolerance",
-        group: "exercise",
         default: 0.000001,
         min: 0,
         label: drawerText({ en: "Tolerance", de: "Toleranz" }, (msg) => msg("Tolerance")),
@@ -353,33 +338,57 @@ export abstract class Code extends Settings(LitElementWw, {
     /** @internal */
     static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
-    static optionGroups = {
-        execution: { label: drawerText({ en: "Execution", de: "Ausführung" }, (msg) => msg("Execution")) },
-        editor: { label: (widget: DrawerTexts) => ({ _: widget.msg("Editor") }) },
-        results: { label: drawerText({ en: "Results", de: "Ergebnisse" }, (msg) => msg("Results")) },
-        exercise: { label: drawerText({ en: "Exercise", de: "Übung" }, (msg) => msg("Exercise")) },
-    };
-
-    static signals = {
-        /** The text of the last run's output, or its error messages. */
-        output: { shape: "string", label: "Output" },
-        /** True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`. */
-        failed: { shape: "boolean", label: "Failed" },
-        /** Exercises: the share of the points reached, 0 to 1; 0 until submitted and when ungraded. */
-        score: { shape: "number", label: "Score" },
-        /** Exercises: whether the exercise was submitted. */
-        complete: { shape: "boolean", label: "Submitted" },
-    };
-
-    static actions = {
-        resetExecutionCount: {
-            group: "results",
-            label: drawerText(
-                { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" },
-                (msg) => msg("Reset execution count"),
-            ),
-        },
-    };
+    static conversions = { pre: { from: "loadPre", to: "toPre" } };
+    get options() {
+        const {
+            disableExecution, autoRun, showInput,
+            autocomplete, hideCode,
+            showExecutionTime, hideExecutionCount,
+            gradingMethod, points, label, hideScoring, rubric, compare, tolerance,
+        } = this.settingsCore.editorOptions();
+        return {
+            importSource: { type: "file" as const, accept: sourceFileAccept(languageOf(this.localName)), label: { _: "Import source", de: "Quelltext importieren" } },
+            exportSource: { type: "button" as const, label: { _: "Export source", de: "Quelltext exportieren" } },
+            execution: {
+                label: drawerLabel(this.msg("Execution"), { en: "Execution", de: "Ausführung" }, this.localize.getLocale()),
+                controls: {
+                    disableExecution,
+                    autoRun,
+                    showInput,
+                },
+            },
+            editor: {
+                label: { _: this.msg("Editor") },
+                controls: {
+                    autocomplete,
+                    hideCode,
+                },
+            },
+            results: {
+                label: drawerLabel(this.msg("Results"), { en: "Results", de: "Ergebnisse" }, this.localize.getLocale()),
+                controls: {
+                    showExecutionTime,
+                    hideExecutionCount,
+                    resetExecutionCount: {
+                        type: "button" as const,
+                        label: drawerLabel(this.msg("Reset execution count"), { en: "Reset execution count", de: "Anzahl der Ausführungen zurücksetzen" }, this.localize.getLocale()),
+                    },
+                },
+            },
+            exercise: {
+                label: drawerLabel(this.msg("Exercise"), { en: "Exercise", de: "Übung" }, this.localize.getLocale()),
+                controls: {
+                    gradingMethod,
+                    points,
+                    label,
+                    hideScoring,
+                    rubric,
+                    compare,
+                    tolerance,
+                },
+            },
+        };
+    }
 
     protected localize = localizer(this, {
         sourceLocale,
@@ -395,13 +404,23 @@ export abstract class Code extends Settings(LitElementWw, {
     #score = signal(0);
     #complete = signal(false);
 
-    /** @internal The readable signals that `static signals` declares. */
-    signals: Record<string, { get(): unknown }> = {
-        output: computed(() => this.#output.get()),
-        failed: computed(() => this.#failed.get()),
-        score: computed(() => this.#score.get()),
-        complete: computed(() => this.#complete.get()),
-    };
+    #outputSignal = computed(() => this.#output.get());
+    #failedSignal = computed(() => this.#failed.get());
+    #scoreSignal = computed(() => this.#score.get());
+    #completeSignal = computed(() => this.#complete.get());
+
+    get signals() {
+        return {
+            /** The text of the last run's output, or its error messages. */
+            output: { signal: this.#outputSignal, shape: "string", label: "Output" },
+            /** True when the last run did not compile or start, threw an uncaught exception, exited with a nonzero status or, in JavaScript and TypeScript, called `console.error`. */
+            failed: { signal: this.#failedSignal, shape: "boolean", label: "Failed" },
+            /** Exercises: the share of the points reached, 0 to 1; 0 until submitted and when ungraded. */
+            score: { signal: this.#scoreSignal, shape: "number", label: "Score" },
+            /** Exercises: whether the exercise was submitted. */
+            complete: { signal: this.#completeSignal, shape: "boolean", label: "Submitted" },
+        };
+    }
     #program = jsonData<{ code?: string; lockedLines?: number[]; stdin?: string }>(this, { defaults: {} });
 
     /**
@@ -671,6 +690,7 @@ export abstract class Code extends Settings(LitElementWw, {
                     this.editMode.of(editingMode(this.editableMode)),
                     this.autocompletion.of(this.autocomplete ? autocompletion() : []),
                     EditorView.contentAttributes.of({
+                        tabindex: "0",
                         "aria-label": this.languageModule.name + " " + this.msg("Editor"),
                         "aria-description": this.msg("Press Escape, then Tab to leave the editor."),
                     }),
@@ -753,8 +773,8 @@ export abstract class Code extends Settings(LitElementWw, {
     }
 
     /** Reads a source file and returns the function that replaces the program with it (import). */
-    async importSource(file: File) {
-        const text = readSource(new Uint8Array(await file.arrayBuffer()));
+    async importSource([file]: File[]) {
+        const text = file.size > maxSourceBytes ? undefined : readSource(new Uint8Array(await file.arrayBuffer()));
         if (text === undefined) throw new Error(this.msg("The file is not a text file, or it is larger than 1 MB."));
         return () => this.applySource(text);
     }

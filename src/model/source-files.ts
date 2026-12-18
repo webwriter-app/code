@@ -20,17 +20,7 @@ const extensions: Record<string, string[]> = {
     webassembly: [".wat", ".wast"],
 };
 
-/** The conversion maps of a language: a `pre` element and source files with the language's extensions. */
-export function sourceConversions(language: string) {
-    const [main, ...others] = extensions[language];
-    return {
-        convertFrom: {
-            pre: "loadPre",
-            ...Object.fromEntries([main, ...others].map((extension) => [extension, "importSource"])),
-        },
-        convertTo: { pre: "toPre", [main]: "exportSource" },
-    };
-}
+export const sourceFileAccept = (language: string) => extensions[language]?.join(",") ?? ".txt";
 
 export const languageOf = (tagName: string) => tagName.replace(/^webwriter-code-/, "");
 

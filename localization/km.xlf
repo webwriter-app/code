@@ -78,6 +78,70 @@
   <source>Only the first 500 rows are shown.</source>
   <target>បង្ហាញតែជួរដេក 500 ដំបូងប៉ុណ្ណោះ។</target>
 </trans-unit>
+      <trans-unit id="sf07f96bb0dbeb212">
+        <source><x id="0" equiv-text="${this.languageModule.name}"/> has no code tests.</source>
+        <target>គ្មានតេស្តកូដសម្រាប់ <x id="0" equiv-text="${this.languageModule.name}"/> ទេ។</target>
+      </trans-unit>
+      <trans-unit id="sc5fcb9351a03ab2e">
+        <source>Stopped</source>
+        <target>បានបញ្ឈប់</target>
+      </trans-unit>
+      <trans-unit id="sd9ad53251f2330a5">
+        <source>Stop</source>
+        <target>បញ្ឈប់</target>
+      </trans-unit>
+      <trans-unit id="sf3921de811c73dae">
+        <source>Test code</source>
+        <target>កូដសាកល្បង</target>
+      </trans-unit>
+      <trans-unit id="s08025b36e3081194">
+        <source>Passes when</source>
+        <target>ជាប់នៅពេល</target>
+      </trans-unit>
+      <trans-unit id="s114a371695075bbb">
+        <source>the program and the test code run without an error</source>
+        <target>កម្មវិធី និងកូដសាកល្បងដំណើរការដោយគ្មានកំហុស</target>
+      </trans-unit>
+      <trans-unit id="s8b9d06159f89cef4">
+        <source>Test code (runs after the program)</source>
+        <target>កូដសាកល្បង (ដំណើរការបន្ទាប់ពីកម្មវិធី)</target>
+      </trans-unit>
+      <trans-unit id="sfb2074d2ac122596">
+        <source>The tests were stopped. Run them again.</source>
+        <target>តេស្តត្រូវបានបញ្ឈប់។ សូមដំណើរការវាម្តងទៀត។</target>
+      </trans-unit>
+      <trans-unit id="s6b76fa7b42f5a855">
+        <source>Write your program or run the tests first.</source>
+        <target>សូមសរសេរកម្មវិធីរបស់អ្នក ឬដំណើរការតេស្តជាមុនសិន។</target>
+      </trans-unit>
+      <trans-unit id="s8add5404ca411f3c">
+        <source>Grading: running the tests…</source>
+        <target>កំពុងដាក់ពិន្ទុ។ កំពុងដំណើរការតេស្ត…</target>
+      </trans-unit>
+      <trans-unit id="sbf9b8fc9a15c9af7">
+        <source>Not graded: the tests were stopped.</source>
+        <target>មិនបានដាក់ពិន្ទុទេ ដោយសារតេស្តត្រូវបានបញ្ឈប់។</target>
+      </trans-unit>
+      <trans-unit id="seb8c5eb988d388a5">
+        <source>Expected output (optional)</source>
+        <target>លទ្ធផលរំពឹងទុក (មិនបាច់បំពេញក៏បាន)</target>
+      </trans-unit>
+      <trans-unit id="s23df9ff30f2f369e">
+        <source>Empty: the test passes when it runs without an error.</source>
+        <target>បើទុកទទេ តេស្តនឹងជាប់ពេលវាដំណើរការដោយគ្មានកំហុស។</target>
+      </trans-unit>
+      <trans-unit id="sc4b7da43c50135af">
+        <source>Add code test</source>
+        <target>បន្ថែមតេស្តកូដ</target>
+      </trans-unit>
+      <trans-unit id="s691b43b1b441e86d">
+        <source>The program was stopped after <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> seconds.</source>
+        <target>កម្មវិធីត្រូវបានបញ្ឈប់បន្ទាប់ពី <x id="0" equiv-text="${RUN_LIMIT / 1000}"/> វិនាទី។</target>
+      </trans-unit>
+      <trans-unit id="s0b83763d3bca9169">
+        <source>Python restarted: names that Python cells defined are gone.</source>
+        <target>Python បានចាប់ផ្តើមឡើងវិញ។ ឈ្មោះដែលបានកំណត់ក្នុងក្រឡា Python ត្រូវបានលុប។</target>
+      </trans-unit>
 </body>
 </file>
 </xliff>
